@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Routes,Route,Link,useLocation,useParams} from 'react-router-dom';
 import {usePortfolio} from './context.jsx';
 import {Header,RouteEffects,PageMeta} from './components/Layout.jsx';
@@ -44,9 +44,21 @@ function ProjectPage(){
   const {data,status,retry}=usePortfolio();
   const mediaColumn=useRef(null);
   const bendCanvas=useRef(null);
+  const closeLink=useRef(null);
   const projectIndex=data.projects.findIndex(item=>item.slug===slug);
   const project=data.projects[projectIndex];
   useCaseScrollBend(mediaColumn,bendCanvas,project?.slug);
+  useEffect(()=>{
+    function closeOnEscape(event) {
+      if(event.key!=='Escape' || event.defaultPrevented || event.repeat || !closeLink.current
+        || document.fullscreenElement || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      closeLink.current.click();
+    }
+
+    window.addEventListener('keydown',closeOnEscape);
+    return ()=>window.removeEventListener('keydown',closeOnEscape);
+  },[]);
   if(!project){
     if(status==='loading'||status==='refreshing'){
       return <>
@@ -129,7 +141,8 @@ function ProjectPage(){
             <span>{project.title}</span>
             {count > 1 && <ProjectLink to={`/work/${next.slug}/`} motion="next" aria-label={`Next project: ${next.title}`}>→</ProjectLink>}
           </div>
-          <ProjectLink className="back-link" to="/#work" state={{project:slug}} motion="close" aria-label="Close case study">×</ProjectLink>
+          <ProjectLink ref={closeLink} className="back-link" to="/#work" state={{project:slug}}
+            motion="close" aria-label="Close case study" aria-keyshortcuts="Escape">×</ProjectLink>
         </nav>
       </main>
     </>

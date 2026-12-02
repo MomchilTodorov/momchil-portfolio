@@ -7,6 +7,7 @@ const storeAssistant = {
   categoryLabel: 'Applied AI / Tool calling / Evaluation',
   categories: ['ai', 'integrations'],
   visual: 'ai-store-assistant',
+  image: '/assets/work/ai-store-assistant/cover.png',
   kind: 'personal',
   clientUrl: 'https://ai-project-starter.onrender.com/',
   sourceUrl: 'https://github.com/MomchilTodorov/ai-project-starter',

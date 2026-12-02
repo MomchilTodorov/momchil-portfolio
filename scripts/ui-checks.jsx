@@ -45,6 +45,12 @@ export async function checkUI({initialData,html,fetchPortfolio}){
   const application=(data,key='normal')=><BrowserRouter><PortfolioProvider key={key} initialData={data}><App/></PortfolioProvider></BrowserRouter>;
   async function settle(){await act(async()=>{await Promise.all(pending.splice(0));});}
   const click=async (element,detail=0)=>{assert.ok(element,'Expected a clickable element.');await act(async()=>element.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail})));await settle();};
+  async function pressEscape(target) {
+    await act(async()=>target.dispatchEvent(new dom.window.KeyboardEvent('keydown',{
+      key:'Escape',bubbles:true,cancelable:true,
+    })));
+    await settle();
+  }
   const {projects}=includePersonalProjects(initialData);
   const projectCount=projects.length;
   const featuredProject=projects[0];
@@ -61,13 +67,19 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     const currentProject=()=>document.querySelector('.gallery-current').textContent;
     const galleryButton=label=>document.querySelector(`.gallery-controls button[aria-label="${label} project"]`);
     assert.equal(currentProject(),featuredProject.title);
+    const galleryCover=document.querySelector('.gallery-slide[data-position="0"] .project-cover img');
+    assert.ok(galleryCover,'The featured project needs an image for the projected hover.');
+    assert.equal(galleryCover.getAttribute('src'),featuredProject.image);
     await click(document.querySelector('.gallery-current'));
     assert.equal(window.location.pathname,featuredProject.path);
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://ai-project-starter.onrender.com/"]'));
     assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/ai-project-starter"]'));
-    await click(document.querySelector('.back-link'));
+    await pressEscape(document.activeElement);
+    assert.equal(window.location.pathname,'/','Escape must close a project preview.');
     assert.equal(currentProject(),featuredProject.title);
+    await pressEscape(document.activeElement);
+    assert.equal(currentProject(),featuredProject.title,'Escape on the gallery preserves the current slide.');
     await click(galleryButton('Next'));
     assert.equal(currentProject(),'LIGRE Coffee Equipment');
     await click(galleryButton('Next'));
@@ -94,6 +106,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),lastProject.title);
     await click(document.querySelector('.showcase-about'));
     assert.equal(document.querySelector('.about-dialog').open,true);
+    assert.equal(document.querySelector('.about-bar button').getAttribute('aria-keyshortcuts'),'Escape');
     const copiedEmails=[];
     let finishCopy;
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:email=>{
