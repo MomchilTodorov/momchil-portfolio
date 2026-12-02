@@ -3,6 +3,7 @@ import {useLocation} from 'react-router-dom';
 import {safeURL} from '../api.js';
 import Expertise from './Expertise.jsx';
 import {ProjectIndex} from './Projects.jsx';
+import {appliedAiTitle,ibmCertificate} from '../profile-positioning.js';
 
 function getFragmentId(hash) {
   const fragment = hash.slice(1);
@@ -32,6 +33,7 @@ export function Header({profile, projects}) {
         <div className="showcase-identity">
           <h1>{profile.name}</h1>
           <p>{profile.role}</p>
+          <p>{appliedAiTitle}</p>
         </div>
         <button ref={trigger} className="showcase-about" type="button" onClick={() => panel.current.showModal()} aria-haspopup="dialog">
           About
@@ -80,6 +82,7 @@ export function About({profile}) {
         <p>{profile.agencyBio}</p>
         <p>{profile.experienceYears}+ years with agency teams and {profile.siteCount}+ websites built or supported.</p>
         <p>{profile.focusBio}</p>
+        <p>Completed the <a className="text-link" href={ibmCertificate.url} target="_blank" rel="noopener noreferrer">{ibmCertificate.title}</a>.</p>
         <div className="about-details">
           <div><span>Work</span><strong>{profile.role}</strong><p>{profile.employer}<br/>{profile.experienceStart}</p></div>
         </div>
@@ -120,7 +123,7 @@ export function Contact({profile}) {
         <div>
           <p className="eyebrow">Get in touch</p>
           <h2 id="contact-heading">Contact me</h2>
-          <p className="contact-description">If you’re hiring a WordPress developer or have a project in mind, send me an email.</p>
+          <p className="contact-description">If you’re hiring for WordPress, WooCommerce, or applied AI work, send me an email.</p>
           <a className="email-link" href={`mailto:${profile.email}`}>{profile.email} <span aria-hidden="true">↗</span></a>
         </div>
         <button className="button button-secondary copy-email" type="button" onClick={copy} disabled={copying} aria-busy={copying}>

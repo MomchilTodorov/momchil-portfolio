@@ -5,6 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
 import {includePersonalProjects} from '../frontend/src/personal-projects.js';
+import {homeDescription,homeTitle} from '../frontend/src/profile-positioning.js';
 
 const snapshot=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
 const data=includePersonalProjects(snapshot);
@@ -24,8 +25,8 @@ const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&l
 const routes=['/',...data.projects.map(project=>`/work/${project.slug}/`),'/404/'];
 for(const route of routes){
   const project=data.projects.find(item=>route===`/work/${item.slug}/`);
-  const title=route==='/404/'?'Page not found — '+data.profile.name:project?project.title+' — '+data.profile.name:data.profile.name+' — WordPress & WooCommerce Developer';
-  const description=project?.summary||data.profile.intro;
+  const title=route==='/404/'?'Page not found — '+data.profile.name:project?project.title+' — '+data.profile.name:homeTitle(data.profile);
+  const description=project?.summary||homeDescription(data.profile);
   let html=template.replace('<div id="root"><!--app-html--></div>',`<div id="root" data-prerendered="true">${render(route,data)}</div>`);
   html=html.replace(/<title>.*?<\/title>/s,()=>`<title>${escape(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(description)}"`)

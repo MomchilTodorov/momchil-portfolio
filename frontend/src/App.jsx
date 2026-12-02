@@ -12,6 +12,7 @@ import CaseScrollProgress from './components/CaseScrollProgress.jsx';
 import useCaseScrollBend from './components/useCaseScrollBend.js';
 import ProjectLink from './components/ProjectLink.jsx';
 import {safeURL} from './api.js';
+import {homeDescription,homeTitle} from './profile-positioning.js';
 
 function HomePage({gallerySelections,playLoader}){
   const {data}=usePortfolio();
@@ -19,7 +20,7 @@ function HomePage({gallerySelections,playLoader}){
   const [initialProject]=useState(()=>gallerySelections.get(key)??state?.project);
   return (
     <div className="showcase" id="top">
-      <PageMeta title={`${data.profile.name} — WordPress & WooCommerce Developer`} description={data.profile.intro}/>
+      <PageMeta title={homeTitle(data.profile)} description={homeDescription(data.profile)}/>
       <Header profile={data.profile} projects={data.projects}/>
       <main id="main" tabIndex={-1}>
         <ProjectGallery

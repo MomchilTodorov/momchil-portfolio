@@ -62,6 +62,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelectorAll('.gallery-slide').length,projectCount);
     assert.ok(requests>0,'The standalone React app must fetch WordPress data.');
     assert.ok(document.body.textContent.includes('CMS EDIT IN REACT'));
+    assert.ok(document.querySelector('.showcase-identity').textContent.includes('Applied AI Engineering'));
     assert.equal(errors.length,0,'React hydration must match the prerendered HTML.');
     assert.notEqual(document.activeElement,document.getElementById('main'),'Initial hydration must preserve the current focus.');
     const currentProject=()=>document.querySelector('.gallery-current').textContent;
@@ -106,6 +107,8 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),lastProject.title);
     await click(document.querySelector('.showcase-about'));
     assert.equal(document.querySelector('.about-dialog').open,true);
+    const certificate=document.querySelector('.about-content a[href="https://www.coursera.org/professional-certificates/ibm-rag-and-agentic-ai"]');
+    assert.ok(certificate?.parentElement.textContent.includes('Completed the IBM RAG and Agentic AI Professional Certificate.'));
     assert.equal(document.querySelector('.about-bar button').getAttribute('aria-keyshortcuts'),'Escape');
     const copiedEmails=[];
     let finishCopy;
