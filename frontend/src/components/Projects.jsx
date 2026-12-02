@@ -204,14 +204,14 @@ export function ProjectCard({project}) {
 
 export function ProjectIndex({projects}) {
   const [active, setActive] = useState('all');
-  const filters = [['all', 'All'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end']];
+  const filters = [['all', 'All'], ['ai', 'AI'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end']];
   const shown = projects.filter(project => active === 'all' || project.categories.includes(active));
 
   return (
     <section className="work-section wrap" aria-labelledby="work-heading">
       <div className="section-intro">
         <h2 id="work-heading">Selected work</h2>
-        <p className="section-description">Projects I’ve worked on with agency teams.</p>
+        <p className="section-description">Independent projects and work with agency teams.</p>
       </div>
       <div className="work-toolbar">
         <div className="filters" role="group" aria-label="Filter projects">
@@ -228,7 +228,7 @@ export function ProjectIndex({projects}) {
       <p className="sr-only" role="status" aria-live="polite">Showing {shown.length} {shown.length === 1 ? 'project' : 'projects'}.</p>
       <div className="project-grid">{shown.map(project => <ProjectCard key={project.id} project={project}/>)}</div>
       {!shown.length && <p className="empty-projects">No projects in this category yet.</p>}
-      <p className="work-credit">Work completed through tzn digital ventures GmbH. Each case study explains my part in the project. Project diagrams are illustrations; live websites may have changed since the work was delivered.</p>
+      <p className="work-credit">Client projects were completed through tzn digital ventures GmbH. Client websites may have changed since delivery.</p>
     </section>
   );
 }

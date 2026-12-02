@@ -1,4 +1,17 @@
 function ProjectArt({visual}) {
+if (visual === 'ai-store-assistant') return (
+  <div className="project-art art-ai-store" aria-hidden="true">
+    <div className="art-top"><span>AI Store Assistant</span></div>
+    <div className="ai-store-example">
+      <div className="ai-store-question">Is the wireless mouse in stock?</div>
+      <div className="ai-store-answer">
+        <strong>15 available</strong>
+        <span>Source: sample catalog</span>
+      </div>
+    </div>
+    <div className="art-bottom"><span>GEMINI · FASTAPI · REACT</span><span className="art-arrow">↗</span></div>
+  </div>
+);
 if (visual === 'ligre') return (<div className="project-art art-ligre" aria-hidden="true"><div className="art-top"><span>LIGRE</span><span>01 / COMMERCE LOGIC</span></div><div className="ligre-flow"><div className="flow-node node-partner"><span>01</span>PARTNER</div><div className="flow-path"></div><div className="flow-node node-order"><span>02</span>ORDER</div><div className="flow-path"></div><div className="flow-node node-commission"><span>03</span>COMMISSION</div></div><div className="art-bottom"><span>B2B & AFFILIATE WORKFLOWS</span><span className="art-arrow">↗</span></div></div>);
 if (visual === 'walhalla') return (<div className="project-art art-walhalla" aria-hidden="true"><div className="art-top"><span>Walhalla<br /><em>Weine.</em></span><span>02 / CONNECTED SYSTEMS</span></div><div className="erp-visual"><div className="erp-node">VinX ERP</div><div className="erp-connection"><span>PRODUCTS · STOCK · PRICES</span><div className="erp-line">↔</div><span>SCHEDULED SYNCHRONIZATION</span></div><div className="erp-node erp-woo">Woo<span>Commerce</span></div></div><div className="art-bottom"><span>ONE CONNECTED PRODUCT CATALOG</span><span className="art-arrow">↗</span></div></div>);
 if (visual === 'elfbar') return (<div className="project-art art-elfbar" aria-hidden="true"><div className="art-top"><span>ELFBAR<span className="brand-period">.</span>de</span><span>03 / CUSTOM FUNCTIONALITY</span></div><div className="config-visual"><div className="config-main"><span className="config-symbol">{'{ }'}</span><strong>Configuration.<br />With logic.</strong></div><div className="config-rows"><span>Product configurator <i>↗</i></span><span>Business rules <i>↗</i></span><span>Third-party integrations <i>↗</i></span></div></div><div className="art-bottom"><span>TAILORED WOOCOMMERCE DEVELOPMENT</span><span className="art-arrow">↗</span></div></div>);

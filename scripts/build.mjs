@@ -4,8 +4,10 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
+import {includePersonalProjects} from '../frontend/src/personal-projects.js';
 
-const data=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
+const snapshot=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
+const data=includePersonalProjects(snapshot);
 await viteBuild({configFile:path.join(root,'vite.config.mjs')});
 if (process.argv.includes('--cloudflare')) {
   // Pages serves the generated routes and 404.html directly. Use the bundled public data on Direct Upload.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
+import {includePersonalProjects} from '../frontend/src/personal-projects.js';
 
 export async function checkUI({initialData,html,fetchPortfolio}){
   const dom=new JSDOM(`<html><head><meta name="description"><meta property="og:title"><meta property="og:description"></head><body><div id="root">${html}</div></body></html>`,{url:'http://portfolio.test/',pretendToBeVisual:true});
@@ -44,8 +45,10 @@ export async function checkUI({initialData,html,fetchPortfolio}){
   const application=(data,key='normal')=><BrowserRouter><PortfolioProvider key={key} initialData={data}><App/></PortfolioProvider></BrowserRouter>;
   async function settle(){await act(async()=>{await Promise.all(pending.splice(0));});}
   const click=async (element,detail=0)=>{assert.ok(element,'Expected a clickable element.');await act(async()=>element.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail})));await settle();};
-  const projectCount=initialData.projects.length;
-  const lastProject=initialData.projects.at(-1);
+  const {projects}=includePersonalProjects(initialData);
+  const projectCount=projects.length;
+  const featuredProject=projects[0];
+  const lastProject=projects.at(-1);
   try{
     await act(async()=>{reactRoot=hydrateRoot(document.getElementById('root'),application(initialData),{onRecoverableError:error=>errors.push(error.message)});});
     await settle();
@@ -57,6 +60,15 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.notEqual(document.activeElement,document.getElementById('main'),'Initial hydration must preserve the current focus.');
     const currentProject=()=>document.querySelector('.gallery-current').textContent;
     const galleryButton=label=>document.querySelector(`.gallery-controls button[aria-label="${label} project"]`);
+    assert.equal(currentProject(),featuredProject.title);
+    await click(document.querySelector('.gallery-current'));
+    assert.equal(window.location.pathname,featuredProject.path);
+    assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
+    assert.ok(document.querySelector('.case-project-links a[href="https://ai-project-starter.onrender.com/"]'));
+    assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/ai-project-starter"]'));
+    await click(document.querySelector('.back-link'));
+    assert.equal(currentProject(),featuredProject.title);
+    await click(galleryButton('Next'));
     assert.equal(currentProject(),'LIGRE Coffee Equipment');
     await click(galleryButton('Next'));
     assert.equal(currentProject(),'Walhalla Weine');
@@ -74,6 +86,8 @@ export async function checkUI({initialData,html,fetchPortfolio}){
       new dom.window.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}),
     ));
     assert.equal(currentProject(),'LIGRE Coffee Equipment');
+    await click(galleryButton('Previous'));
+    assert.equal(currentProject(),featuredProject.title);
     await click(document.querySelector('.gallery-slide[data-position="-1"]'));
     assert.equal(window.location.pathname,lastProject.path,'An off-center card must open its own case study.');
     await click(document.querySelector('.back-link'));
@@ -107,6 +121,9 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('Front end')));
     assert.equal(document.querySelectorAll('.project-card').length,1);
     assert.ok(document.querySelector('.project-card').textContent.includes('tzn Digital'));
+    await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('AI')));
+    assert.equal(document.querySelectorAll('.project-card').length,1);
+    assert.ok(document.querySelector('.project-card').textContent.includes(featuredProject.title));
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('All')));
     await click(document.querySelector(`.project-card a[href="${lastProject.path}"]`));
     assert.equal(window.location.pathname,lastProject.path);
@@ -168,7 +185,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await finishTravel();
     const wheelOffset=Number(centered.style.getPropertyValue('--arc-x'));
     assert.ok(wheelOffset<-.65&&wheelOffset>-.95,'Wheel input must leave the carousel between cards.');
-    assert.equal(currentProject(),'LIGRE Coffee Equipment');
+    assert.equal(currentProject(),featuredProject.title);
     await click(galleryButton('Previous'));
     assert.equal(currentProject(),lastProject.title);
     await act(frame);
@@ -219,7 +236,8 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(scrollTarget,'contact');
     await click(aboutDialog.querySelector('.about-bar button'));
     await click(galleryButton('Next'));
-    assert.equal(currentProject(),'LIGRE Coffee Equipment','Advancing from the last slide must wrap to the first.');
+    assert.equal(currentProject(),featuredProject.title,'Advancing from the last slide must wrap to the first.');
+    await click(galleryButton('Next'));
     await click(document.querySelector('.gallery-slide[data-position="0"]'));
     assert.equal(window.location.pathname,'/work/ligre/');
     const caseCover=document.querySelector('.case-media img');

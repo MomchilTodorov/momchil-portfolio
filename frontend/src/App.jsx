@@ -63,6 +63,8 @@ function ProjectPage(){
     return <NotFound/>;
   }
   const clientURL=safeURL(project.clientUrl);
+  const sourceURL=safeURL(project.sourceUrl);
+  const isPersonalProject=project.kind==='personal';
   const [category,...specialties]=project.categoryLabel.split(' / ').map(formatCaseLabel);
   const count=data.projects.length;
   const previous=data.projects[(projectIndex+count-1)%count];
@@ -78,9 +80,16 @@ function ProjectPage(){
             <h1 className="case-mobile-title">{project.title}</h1>
             <p className="case-category">{category}</p>
             {specialties.map(specialty=><p className="case-specialty" key={specialty}>{specialty}</p>)}
-            <p className="case-agency"><span>Agency:</span> tzn digital ventures</p>
+            <p className="case-agency">
+              {isPersonalProject ? 'Personal project' : <><span>Agency:</span> tzn digital ventures</>}
+            </p>
           </div>
-          {clientURL && <a href={clientURL} target="_blank" rel="noopener noreferrer" aria-label="View client website (opens in a new tab)">View <span aria-hidden="true">↗</span></a>}
+          {clientURL && (
+            <a href={clientURL} target="_blank" rel="noopener noreferrer"
+              aria-label={isPersonalProject ? 'Live demo (opens in a new tab)' : 'View client website (opens in a new tab)'}>
+              {isPersonalProject ? 'Live demo' : 'View'} <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </header>
         <div className="case-content">
           <canvas ref={bendCanvas} className="case-bend-canvas" aria-hidden="true"/>
@@ -100,10 +109,16 @@ function ProjectPage(){
           <div className="case-writeup">
             <h1>{project.title}</h1>
             <p className="case-summary">{project.summary}</p>
-            {/* WordPress sanitizes the article HTML before serving it. */}
+            {isPersonalProject && (
+              <div className="case-project-links">
+                {clientURL && <a className="button button-dark" href={clientURL} target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
+                {sourceURL && <a className="button button-secondary" href={sourceURL} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>}
+              </div>
+            )}
+            {/* Article HTML comes from trusted project copy or sanitized WordPress content. */}
             <div className="case-body" dangerouslySetInnerHTML={{__html:project.contentHTML}}/>
             <div className="case-stack">{project.stack.map(technology=><span key={technology}>{technology}</span>)}</div>
-            <p className="case-credits">Agency work through tzn digital ventures GmbH. This case study describes my contribution to the project; the current live website may have changed since delivery.</p>
+            {!isPersonalProject && <p className="case-credits">Agency work through tzn digital ventures GmbH. This case study describes my contribution to the project; the current live website may have changed since delivery.</p>}
             <Link className="text-link" to="/#contact">Contact me <span aria-hidden="true">↗</span></Link>
           </div>
         </div>

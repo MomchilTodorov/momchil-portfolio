@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {build as esbuild} from 'esbuild';
 import {root,startCMS,readPortfolio} from './runtime.mjs';
 import {safeJSON} from '../vite.config.mjs';
+import {includePersonalProjects} from '../frontend/src/personal-projects.js';
 
 await mkdir(path.join(root,'.local'),{recursive:true});
 const storageDirectory='.local/verify-wp';
@@ -54,7 +55,8 @@ try{
   assert.ok(html.includes(initial.profile.name));
   assert.ok(render('/work/ligre/',edited).includes('CMS EDIT IN REACT'));
   assert.ok(!safeJSON({text:'</script><script>alert(1)</script>'}).includes('</script>'));
-  for(const route of ['index.html',...initial.projects.map(project=>`work/${project.slug}/index.html`),'404.html']){
+  const publicProjects=includePersonalProjects(initial).projects;
+  for(const route of ['index.html',...publicProjects.map(project=>`work/${project.slug}/index.html`),'404.html']){
     const page=await readFile(path.join(root,'dist',route),'utf8');
     assert.ok(page.includes('data-prerendered="true"'));
     assert.ok(!page.includes('<!--app-html-->'));
@@ -68,7 +70,7 @@ try{
   const persistence=await runtime.playground.run({code:`<?php require '/wordpress/wp-load.php'; echo wp_json_encode(['marker'=>get_option('mt_headless_verify_marker'),'summary'=>\\Momchil\\Headless\\Portfolio::public_projects()[0]['summary']]);`});
   assert.equal(JSON.parse(persistence.text).marker,'persists across restarts');
   assert.equal(JSON.parse(persistence.text).summary,'CMS EDIT IN REACT');
-  report={backend,standalone_react:true,php_theme_used_by_frontend:false,react_dom:ui,persistent_cms:true,prerendered_routes:initial.projects.length+2,bootstrap_script_escaping:true,public_content_sanitization:true,browser_visual_qa:'Not part of this automated command. Check desktop and mobile layouts separately in a browser.'};
+  report={backend,standalone_react:true,php_theme_used_by_frontend:false,react_dom:ui,persistent_cms:true,prerendered_routes:publicProjects.length+2,bootstrap_script_escaping:true,public_content_sanitization:true,browser_visual_qa:'Not part of this automated command. Check desktop and mobile layouts separately in a browser.'};
   await writeFile(path.join(root,'.local/verification.json'),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
 }finally{

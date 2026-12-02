@@ -128,6 +128,23 @@ section[id] { scroll-margin-top: 28px; }
 
 /* Project illustrations for projects without a photograph. */
 .project-art { display: flex; flex-direction: column; justify-content: space-between; min-height: 320px; padding: 27px; border: 1px solid #d7e2dc; border-radius: 10px; margin: 28px 0; max-width: 760px; }
+.art-ai-store { background: #e7eefb; color: #152341; }
+.ai-store-example {
+  display: grid;
+  gap: clamp(5px, 1vw, 14px);
+  width: min(94%, 520px);
+  margin: 0 auto;
+  font-size: clamp(9px, 1.65vw, 22px);
+  line-height: 1.35;
+}
+.ai-store-question, .ai-store-answer {
+  width: fit-content;
+  padding: clamp(6px, 1vw, 15px) clamp(9px, 1.4vw, 20px);
+  border-radius: clamp(6px, .85vw, 14px);
+}
+.ai-store-question { justify-self: end; background: #2457d8; color: white; }
+.ai-store-answer { display: grid; background: #fff; }
+.ai-store-answer span { color: #43536e; font-size: .75em; }
 .art-top, .art-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .art-top > span:first-child { font-size: 28px; font-weight: 500; letter-spacing: -1px; line-height: 1.1; }
 .art-top > span:last-child:not(:first-child) { font: 10px/1.5 var(--mono); text-align: right; max-width: 50%; }
