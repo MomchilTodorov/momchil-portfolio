@@ -1,4 +1,12 @@
 function ProjectArt({visual}) {
+if (visual === 'catalog-copilot') return (
+  <div className="project-art art-ai-store" aria-hidden="true">
+    <div className="art-top"><span>Catalog Copilot</span></div>
+    <div className="ai-store-example">
+      <div className="ai-store-answer"><strong>92.4% Recall@5</strong><span>Dense retrieval on 58 labelled queries</span></div>
+    </div>
+  </div>
+);
 if (visual === 'ai-store-assistant') return (
   <div className="project-art art-ai-store" aria-hidden="true">
     <div className="art-top"><span>AI Store Assistant</span></div>

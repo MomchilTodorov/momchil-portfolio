@@ -1,3 +1,28 @@
+const catalogCopilot = {
+  id: 'catalog-copilot',
+  slug: 'catalog-copilot',
+  path: '/work/catalog-copilot/',
+  title: 'Catalog Copilot',
+  summary: 'A multimodal product recommender with benchmarked retrieval, LangGraph orchestration, and tools exposed through MCP.',
+  categoryLabel: 'Applied AI / Multimodal retrieval / Agent workflows',
+  categories: ['ai', 'integrations'],
+  visual: 'catalog-copilot',
+  image: '/assets/work/catalog-copilot/cover.png',
+  kind: 'personal',
+  clientUrl: 'https://catalog-copilot.onrender.com/',
+  sourceUrl: 'https://github.com/MomchilTodorov/catalog-copilot',
+  stack: ['Python', 'Gemini', 'LangGraph', 'CrewAI', 'MCP', 'Gradio'],
+  contentHTML: [
+    '<h2>Search and compare products</h2>',
+    '<p>I built Catalog Copilot as an independent project inspired by the IBM RAG and Agentic AI capstone. It turns unstructured listings into validated product records, indexes text and images, and lets you search 103 sample products or ask an agent to compare the results.</p>',
+    '<p>Try searching for noise-cancelling headphones for flights under $400. In the Agent tab, ask it to compare the Sony WH-1000XM5 with the Bose QuietComfort SE for commuting. The trace shows the search and comparison tools it used and the products it cited.</p>',
+    '<h2>Why I chose dense search</h2>',
+    '<p>I evaluated three retrieval methods on 58 labelled queries. Gemini embeddings retrieved 92.4% of the labelled relevant products within the top five results, compared with 79.2% for BM25 and 87.5% for hybrid search. I kept dense retrieval as the default for this catalog. <a href="https://github.com/MomchilTodorov/catalog-copilot/blob/main/docs/eval-report.md" target="_blank" rel="noopener noreferrer">Read the evaluation report</a>.</p>',
+    '<h2>Agent workflows and MCP</h2>',
+    '<p>I compared a single agent, a LangGraph workflow, and a CrewAI crew on the same ten tasks. LangGraph grounded all ten answers in tool results and used a median of 1,369 tokens per question in that run. I also built an MCP server and host so the agent can discover and call the catalog tools over a defined interface.</p>',
+  ].join(''),
+};
+
 const storeAssistant = {
   id: 'ai-store-assistant',
   slug: 'ai-store-assistant',
@@ -22,9 +47,12 @@ const storeAssistant = {
   ].join(''),
 };
 
+const personalProjects = [catalogCopilot, storeAssistant];
+const personalSlugs = new Set(personalProjects.map(project => project.slug));
+
 export function includePersonalProjects(data) {
   return {
     ...data,
-    projects: [storeAssistant, ...data.projects.filter(project => project.slug !== storeAssistant.slug)],
+    projects: [...personalProjects, ...data.projects.filter(project => !personalSlugs.has(project.slug))],
   };
 }
