@@ -77,7 +77,11 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
     assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/catalog-copilot"]'));
-    assert.ok(document.querySelector('.case-body').textContent.includes('92.4%'));
+    assert.equal(document.querySelectorAll('.catalog-tool-trace li').length,3);
+    assert.deepEqual(
+      Array.from(document.querySelectorAll('.catalog-benchmark tbody td'), cell=>cell.textContent),
+      ['92.4%','87.5%','79.2%'],
+    );
     await pressEscape(document.activeElement);
     assert.equal(window.location.pathname,'/','Escape must close a project preview.');
     assert.equal(currentProject(),featuredProject.title);
