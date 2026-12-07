@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Link, useLocation} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 import {safeURL} from '../api.js';
 import Expertise from './Expertise.jsx';
 import {ProjectIndex} from './Projects.jsx';
@@ -19,7 +19,6 @@ export function Header({profile, projects}) {
   const panel = useRef(null);
   const trigger = useRef(null);
   const {hash} = useLocation();
-  const catalogCopilot = projects.find(project => project.slug === 'catalog-copilot');
 
   useEffect(() => {
     if (!['about', 'contact', 'expertise'].includes(getFragmentId(hash))) return;
@@ -36,12 +35,9 @@ export function Header({profile, projects}) {
           <p>{profile.role}</p>
           <p>{appliedAiTitle}</p>
         </div>
-        <nav className="showcase-header-actions" aria-label="Portfolio">
-          {catalogCopilot && <Link className="showcase-project-link" to={catalogCopilot.path}>{catalogCopilot.title}</Link>}
-          <button ref={trigger} className="showcase-about" type="button" onClick={() => panel.current.showModal()} aria-haspopup="dialog">
-            About
-          </button>
-        </nav>
+        <button ref={trigger} className="showcase-about" type="button" onClick={() => panel.current.showModal()} aria-haspopup="dialog">
+          About
+        </button>
       </header>
       <dialog
         ref={panel}
