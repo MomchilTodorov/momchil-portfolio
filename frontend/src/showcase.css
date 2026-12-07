@@ -21,10 +21,23 @@
 
 .showcase-identity h1 { font-size: inherit; font-weight: 500; }
 .showcase-identity p { margin-top: 1px; color: #e1e1e1; }
+.showcase-header-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(8px, 2vw, 22px);
+  margin: -13px -8px 0 0;
+}
+.showcase-project-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.showcase-project-link:hover { text-decoration: underline; }
 .showcase-about {
   min-width: 44px;
   min-height: 44px;
-  margin: -13px -8px 0 0;
   padding: 0 8px;
   border: 0;
   color: inherit;
@@ -658,6 +671,11 @@ html:has(.case-detail) { scrollbar-width: none; scroll-behavior: auto; }
   .project-gallery {
     --slide-ideal-height: 88vw;
     --progress-preferred-inset: calc(100vw * 325 / 1536 - 12px);
+  }
+  .showcase-header-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
   }
 }
 

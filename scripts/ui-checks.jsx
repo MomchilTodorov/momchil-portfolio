@@ -72,7 +72,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     const galleryCover=document.querySelector('.gallery-slide[data-position="0"] .project-cover img');
     assert.ok(galleryCover,'The featured project needs an image for the projected hover.');
     assert.equal(galleryCover.getAttribute('src'),featuredProject.image);
-    await click(document.querySelector('.gallery-current'));
+    await click(document.querySelector('.showcase-project-link'));
     assert.equal(window.location.pathname,featuredProject.path);
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
