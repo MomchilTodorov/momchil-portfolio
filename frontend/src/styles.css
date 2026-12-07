@@ -120,6 +120,15 @@ section[id] { scroll-margin-top: 28px; }
 .case-body a { text-decoration: underline; text-underline-offset: 4px; }
 .case-body pre { overflow-x: auto; background: var(--panel); border-radius: 6px; padding: 20px; }
 .case-body figure { max-width: 100%; margin-inline: 0; }
+.case-body .catalog-tool-trace {
+  margin-block: 16px;
+  padding: clamp(14px, 3vw, 22px);
+  background: var(--panel);
+  border-radius: 6px;
+}
+.catalog-tool-trace figcaption { font-weight: 600; }
+.catalog-tool-trace ol { margin: 8px 0 0; padding-inline-start: 24px; }
+.catalog-tool-trace code { overflow-wrap: anywhere; }
 .case-stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 27px 0; }
 .case-stack span { border: 1px solid var(--line); padding: 5px 10px; border-radius: 4px; font-size: 12px; color: var(--muted); }
 .case-credits { max-width: 760px; font-size: 12px; color: var(--muted); line-height: 1.8; margin: 24px 0; }
