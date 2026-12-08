@@ -77,6 +77,18 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
     assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/catalog-copilot"]'));
+    const demoLink=document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]');
+    assert.match(document.getElementById(demoLink.getAttribute('aria-describedby')).textContent,/minute/);
+    const copyPromptButtons=document.querySelectorAll('.demo-prompts button');
+    const promptFeedback=document.querySelector('.demo-prompts [role="status"]');
+    let copiedPrompt;
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copiedPrompt=text;}}});
+    await click(copyPromptButtons[0]);
+    assert.equal(copiedPrompt,featuredProject.demoPrompts[0].text);
+    assert.match(promptFeedback.textContent,/copied/);
+    navigator.clipboard.writeText=async()=>{throw new Error('Clipboard access denied');};
+    await click(copyPromptButtons[1]);
+    assert.match(promptFeedback.textContent,/copy it manually/);
     assert.equal(document.querySelectorAll('.catalog-tool-trace li').length,3);
     assert.deepEqual(
       Array.from(document.querySelectorAll('.catalog-benchmark tbody td'), cell=>cell.textContent),

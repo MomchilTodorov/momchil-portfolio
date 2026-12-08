@@ -11,6 +11,7 @@ import PtmCaseMedia from './components/PtmCaseMedia.jsx';
 import CaseScrollProgress from './components/CaseScrollProgress.jsx';
 import useCaseScrollBend from './components/useCaseScrollBend.js';
 import ProjectLink from './components/ProjectLink.jsx';
+import DemoPrompts from './components/DemoPrompts.jsx';
 import {safeURL} from './api.js';
 import {homeDescription,homeTitle} from './profile-positioning.js';
 
@@ -133,6 +134,7 @@ function ProjectPage(){
                 {demoNoticeId && <p className="case-demo-note" id={demoNoticeId}>The demo can take about a minute to start if it’s been idle.</p>}
               </div>
             )}
+            {clientURL && project.demoPrompts && <DemoPrompts prompts={project.demoPrompts}/>}
             {/* Article HTML comes from trusted project copy or sanitized WordPress content. */}
             <div className="case-body" dangerouslySetInnerHTML={{__html:project.contentHTML}}/>
             <div className="case-stack">{project.stack.map(technology=><span key={technology}>{technology}</span>)}</div>

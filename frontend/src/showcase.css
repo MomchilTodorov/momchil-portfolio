@@ -415,6 +415,23 @@ html:has(.case-detail) { scrollbar-width: none; scroll-behavior: auto; }
 .case-project-actions { margin-bottom: 32px; }
 .case-project-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .case-demo-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.demo-prompts h2 { font-size: 21px; }
+.demo-prompt-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.demo-prompt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.demo-prompt-list li:last-child { border-bottom: 1px solid var(--line); }
+.demo-prompt-list li > div { flex: 1 1 235px; min-width: 0; }
+.demo-prompt-list strong { font-size: 13px; }
+.demo-prompt-list p { color: var(--muted); font-size: 15px; }
+.demo-copy-status { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.demo-copy-status:empty { margin: 0; }
 .case-content { width: calc(100% - 2 * var(--case-side)); margin: 0 auto; }
 .case-media-column { display: grid; gap: var(--case-media-gap); }
 .case-writeup { width: min(100%, 760px); margin: var(--case-media-gap) auto 0; }
