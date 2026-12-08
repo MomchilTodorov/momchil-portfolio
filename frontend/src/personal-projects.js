@@ -10,6 +10,7 @@ const catalogCopilot = {
   image: '/assets/work/catalog-copilot/cover.png',
   kind: 'personal',
   clientUrl: 'https://catalog-copilot.onrender.com/',
+  demoSleepsWhenIdle: true,
   sourceUrl: 'https://github.com/MomchilTodorov/catalog-copilot',
   stack: ['Python', 'Gemini', 'LangGraph', 'CrewAI', 'MCP', 'Gradio'],
   contentHTML: [
@@ -56,6 +57,7 @@ const storeAssistant = {
   image: '/assets/work/ai-store-assistant/cover.png',
   kind: 'personal',
   clientUrl: 'https://ai-project-starter.onrender.com/',
+  demoSleepsWhenIdle: true,
   sourceUrl: 'https://github.com/MomchilTodorov/ai-project-starter',
   stack: ['Python', 'FastAPI', 'Gemini', 'React', 'SQLite', 'Docker'],
   contentHTML: [

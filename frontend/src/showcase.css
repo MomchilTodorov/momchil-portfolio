@@ -412,7 +412,9 @@ html:has(.case-detail) { scrollbar-width: none; scroll-behavior: auto; }
 .case-agency span { color: var(--ink); font-weight: 550; }
 .case-header a { pointer-events: auto; }
 .case-header a:hover { text-decoration: underline; }
-.case-project-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+.case-project-actions { margin-bottom: 32px; }
+.case-project-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.case-demo-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .case-content { width: calc(100% - 2 * var(--case-side)); margin: 0 auto; }
 .case-media-column { display: grid; gap: var(--case-media-gap); }
 .case-writeup { width: min(100%, 760px); margin: var(--case-media-gap) auto 0; }

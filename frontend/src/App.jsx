@@ -78,6 +78,7 @@ function ProjectPage(){
   const clientURL=safeURL(project.clientUrl);
   const sourceURL=safeURL(project.sourceUrl);
   const isPersonalProject=project.kind==='personal';
+  const demoNoticeId=clientURL && project.demoSleepsWhenIdle ? 'demo-startup-note' : undefined;
   const [category,...specialties]=project.categoryLabel.split(' / ').map(formatCaseLabel);
   const count=data.projects.length;
   const previous=data.projects[(projectIndex+count-1)%count];
@@ -99,6 +100,7 @@ function ProjectPage(){
           </div>
           {clientURL && (
             <a href={clientURL} target="_blank" rel="noopener noreferrer"
+              aria-describedby={demoNoticeId}
               aria-label={isPersonalProject ? 'Live demo (opens in a new tab)' : 'View client website (opens in a new tab)'}>
               {isPersonalProject ? 'Live demo' : 'View'} <span aria-hidden="true">↗</span>
             </a>
@@ -123,9 +125,12 @@ function ProjectPage(){
             <h1>{project.title}</h1>
             <p className="case-summary">{project.summary}</p>
             {isPersonalProject && (
-              <div className="case-project-links">
-                {clientURL && <a className="button button-dark" href={clientURL} target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
-                {sourceURL && <a className="button button-secondary" href={sourceURL} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>}
+              <div className="case-project-actions">
+                <div className="case-project-links">
+                  {clientURL && <a className="button button-dark" href={clientURL} target="_blank" rel="noopener noreferrer" aria-describedby={demoNoticeId}>Live demo <span aria-hidden="true">↗</span></a>}
+                  {sourceURL && <a className="button button-secondary" href={sourceURL} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>}
+                </div>
+                {demoNoticeId && <p className="case-demo-note" id={demoNoticeId}>The demo can take about a minute to start if it’s been idle.</p>}
               </div>
             )}
             {/* Article HTML comes from trusted project copy or sanitized WordPress content. */}
