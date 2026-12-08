@@ -77,6 +77,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
     assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/catalog-copilot"]'));
+    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(featuredProject.image,window.location.origin).href);
     const demoLink=document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]');
     assert.match(document.getElementById(demoLink.getAttribute('aria-describedby')).textContent,/minute/);
     const copyPromptButtons=document.querySelectorAll('.demo-prompts button');
@@ -96,6 +97,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     );
     await pressEscape(document.activeElement);
     assert.equal(window.location.pathname,'/','Escape must close a project preview.');
+    assert.equal(document.querySelector('meta[property="og:image"]'),null);
     assert.equal(currentProject(),featuredProject.title);
     await pressEscape(document.activeElement);
     assert.equal(currentProject(),featuredProject.title,'Escape on the gallery preserves the current slide.');
@@ -104,6 +106,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click(document.querySelector('.gallery-current'));
     assert.equal(window.location.pathname,storeAssistant.path);
     assert.ok(document.querySelector('.case-project-links a[href="https://ai-project-starter.onrender.com/"]'));
+    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(storeAssistant.image,window.location.origin).href);
     await pressEscape(document.activeElement);
     assert.equal(currentProject(),storeAssistant.title);
     await click(galleryButton('Next'));

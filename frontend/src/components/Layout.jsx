@@ -153,13 +153,25 @@ export function RouteEffects() {
   return null;
 }
 
-export function PageMeta({title, description}) {
+export function PageMeta({title, description, image}) {
   const {pathname} = useLocation();
   useEffect(() => {
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+    const imageURL = safeURL(image);
+    let preview = document.querySelector('meta[property="og:image"]');
+    if (imageURL) {
+      if (!preview) {
+        preview = document.createElement('meta');
+        preview.setAttribute('property', 'og:image');
+        document.head.appendChild(preview);
+      }
+      preview.content = new URL(imageURL, window.location.origin).href;
+    } else {
+      preview?.remove();
+    }
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');
@@ -167,6 +179,6 @@ export function PageMeta({title, description}) {
       document.head.appendChild(canonical);
     }
     canonical.href = new URL(pathname, window.location.origin).href;
-  }, [title, description, pathname]);
+  }, [title, description, image, pathname]);
   return null;
 }

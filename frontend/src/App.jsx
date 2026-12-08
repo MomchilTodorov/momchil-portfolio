@@ -86,7 +86,8 @@ function ProjectPage(){
   const next=data.projects[(projectIndex+1)%count];
   return (
     <>
-      <PageMeta title={`${project.title} — ${data.profile.name}`} description={project.summary}/>
+      <PageMeta title={`${project.title} — ${data.profile.name}`} description={project.summary}
+        image={isPersonalProject ? project.image : undefined}/>
       <a className="skip-link" href="#main">Skip to content</a>
       <main key={slug} id="main" tabIndex={-1} className="case-page case-detail">
         <div className="case-transition-backdrop" aria-hidden="true"/>

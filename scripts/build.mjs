@@ -5,6 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
 import {includePersonalProjects} from '../frontend/src/personal-projects.js';
+import {safeURL} from '../frontend/src/api.js';
 import {homeDescription,homeTitle} from '../frontend/src/profile-positioning.js';
 
 const snapshot=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
@@ -32,7 +33,11 @@ for(const route of routes){
     .replace(/(<meta name="description" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(description)}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(title)}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(description)}"`);
-  if(origin&&route!=='/404/')html=html.replace('</head>',`<link rel="canonical" href="${escape(new URL(route,origin).href)}"></head>`);
+  if(origin&&route!=='/404/'){
+    const image=project?.kind==='personal' && safeURL(project.image);
+    const preview=image ? `<meta property="og:image" content="${escape(new URL(image,origin).href)}">` : '';
+    html=html.replace('</head>',()=>`<link rel="canonical" href="${escape(new URL(route,origin).href)}">${preview}</head>`);
+  }
   const destination=route==='/404/'?path.join(root,'dist/404.html'):path.join(root,'dist',route,'index.html');
   await mkdir(path.dirname(destination),{recursive:true});
   await writeFile(destination,html);
