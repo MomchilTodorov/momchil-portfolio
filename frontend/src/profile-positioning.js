@@ -1,8 +1,4 @@
 export const appliedAiTitle = 'Applied AI Engineering';
-export const ibmCertificate = {
-  title: 'IBM RAG and Agentic AI Professional Certificate',
-  url: 'https://www.coursera.org/professional-certificates/ibm-rag-and-agentic-ai',
-};
 
 export function homeTitle(profile) {
   return `${profile.name} — ${profile.role}, ${appliedAiTitle}`;

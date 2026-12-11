@@ -3,7 +3,7 @@ import {useLocation} from 'react-router-dom';
 import {safeURL} from '../api.js';
 import Expertise from './Expertise.jsx';
 import {ProjectIndex} from './Projects.jsx';
-import {appliedAiTitle,ibmCertificate} from '../profile-positioning.js';
+import {appliedAiTitle} from '../profile-positioning.js';
 
 function getFragmentId(hash) {
   const fragment = hash.slice(1);
@@ -82,7 +82,6 @@ export function About({profile}) {
         <p>{profile.agencyBio}</p>
         <p>{profile.experienceYears}+ years with agency teams and {profile.siteCount}+ websites built or supported.</p>
         <p>{profile.focusBio}</p>
-        <p>Completed the <a className="text-link" href={ibmCertificate.url} target="_blank" rel="noopener noreferrer">{ibmCertificate.title}</a>.</p>
         <div className="about-details">
           <div><span>Work</span><strong>{profile.role}</strong><p>{profile.employer}<br/>{profile.experienceStart}</p></div>
         </div>
