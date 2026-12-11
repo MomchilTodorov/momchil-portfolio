@@ -16,7 +16,7 @@ const catalogCopilot = {
     {label: 'Search tab', text: 'Noise-cancelling headphones for flights under $400'},
     {label: 'Agent tab, graph engine', text: 'Compare the Sony WH-1000XM5 with the Bose QuietComfort SE for commuting.'},
   ],
-  stack: ['Python', 'Gemini', 'LangGraph', 'CrewAI', 'MCP', 'Gradio'],
+  stack: ['Python', 'Gemini', 'LangGraph', 'CrewAI', 'MCP', 'Gradio', 'TypeScript', 'n8n'],
   contentHTML: [
     '<h2>Search and compare products</h2>',
     '<p>I built Catalog Copilot as an independent project inspired by the IBM RAG and Agentic AI capstone. It turns unstructured listings into validated product records, indexes text and images, and lets you search 103 sample products or ask an agent to compare the results.</p>',
@@ -45,6 +45,8 @@ const catalogCopilot = {
     '<p>Embeddings scored 13.2 percentage points above BM25, so I made them the default. I wrote the queries and labels for this sample catalog. The results describe retrieval on that dataset. <a href="https://github.com/MomchilTodorov/catalog-copilot/blob/main/docs/eval-report.md" target="_blank" rel="noopener noreferrer">Read the evaluation report</a>.</p>',
     '<h2>Agent workflows and MCP</h2>',
     '<p>I compared a single agent, a LangGraph workflow, and a CrewAI crew on the same ten tasks. LangGraph grounded all ten answers in tool results and used a median of 1,369 tokens per question in that run. I also built an MCP server and host so the agent can discover and call the catalog tools over a defined interface.</p>',
+    '<h2>n8n integration</h2>',
+    '<p>I built a custom TypeScript node so n8n workflows can search the catalog, look up and compare products, and list categories through the Catalog Copilot REST API. The API and the MCP server use the same catalog tools. <a href="https://github.com/MomchilTodorov/n8n-nodes-catalog-copilot" target="_blank" rel="noopener noreferrer">View the n8n node source</a>.</p>',
   ].join(''),
 };
 
