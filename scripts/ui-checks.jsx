@@ -95,6 +95,11 @@ export async function checkUI({initialData,html,fetchPortfolio}){
       Array.from(document.querySelectorAll('.catalog-benchmark tbody td'), cell=>cell.textContent),
       ['92.4%','87.5%','79.2%'],
     );
+    const n8nSource = document.querySelector('.case-body a[href="https://github.com/MomchilTodorov/n8n-nodes-catalog-copilot"]');
+    assert.ok(n8nSource, 'The Catalog Copilot case study must link to the n8n node source.');
+    assert.equal(n8nSource.textContent, 'View the n8n node source');
+    assert.equal(n8nSource.target, '_blank');
+    assert.ok(n8nSource.relList.contains('noopener'));
     await pressEscape(document.activeElement);
     assert.equal(window.location.pathname,'/','Escape must close a project preview.');
     assert.equal(document.querySelector('meta[property="og:image"]'),null);
@@ -137,8 +142,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),lastProject.title);
     await click(document.querySelector('.showcase-about'));
     assert.equal(document.querySelector('.about-dialog').open,true);
-    const certificate=document.querySelector('.about-content a[href="https://www.coursera.org/professional-certificates/ibm-rag-and-agentic-ai"]');
-    assert.ok(certificate?.parentElement.textContent.includes('Completed the IBM RAG and Agentic AI Professional Certificate.'));
+    assert.doesNotMatch(document.querySelector('.about-content').textContent, /Completed the IBM RAG and Agentic AI Professional Certificate/);
     assert.equal(document.querySelector('.about-bar button').getAttribute('aria-keyshortcuts'),'Escape');
     const copiedEmails=[];
     let finishCopy;
