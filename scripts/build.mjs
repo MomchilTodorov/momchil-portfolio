@@ -1,6 +1,6 @@
 import {build as viteBuild,loadEnv} from 'vite';
 import {build as esbuild} from 'esbuild';
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
@@ -11,6 +11,23 @@ import {homeDescription,homeTitle} from '../frontend/src/profile-positioning.js'
 const snapshot=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
 const data=includePersonalProjects(snapshot);
 await viteBuild({configFile:path.join(root,'vite.config.mjs')});
+
+const cvUrl = safeURL(data.profile.cvUrl);
+if (cvUrl.startsWith('/assets/')) {
+  const distUrl = pathToFileURL(path.join(root, 'dist') + path.sep);
+  const cvFileUrl = new URL(cvUrl.slice(1), distUrl);
+  if (!cvFileUrl.href.startsWith(distUrl.href)) {
+    throw new Error(`The CV download must point inside the build output (${cvUrl}).`);
+  }
+  const cvFile = await stat(cvFileUrl).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (!cvFile?.isFile() || cvFile.size === 0) {
+    throw new Error(`The build output is missing a non-empty CV download at ${cvUrl}.`);
+  }
+}
+
 if (process.argv.includes('--cloudflare')) {
   // Pages serves the generated routes and 404.html directly. Use the bundled public data on Direct Upload.
   await writeFile(path.join(root, 'dist/_redirects'), '/api/momchil/v2/portfolio /content/portfolio.json 200\n');
