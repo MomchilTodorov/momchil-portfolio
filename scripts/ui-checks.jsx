@@ -54,13 +54,19 @@ export async function checkUI({initialData,html,fetchPortfolio}){
   const {projects}=includePersonalProjects(initialData);
   const projectCount=projects.length;
   const featuredProject=projects[0];
-  const storeAssistant=projects[1];
+  const catalogCopilot=projects.find(project=>project.slug==='catalog-copilot');
+  const storeAssistant=projects.find(project=>project.slug==='ai-store-assistant');
   const lastProject=projects.at(-1);
   try{
     await act(async()=>{reactRoot=hydrateRoot(document.getElementById('root'),application(initialData),{onRecoverableError:error=>errors.push(error.message)});});
     await settle();
     assert.equal(document.querySelectorAll('.project-card').length,projectCount);
     assert.equal(document.querySelectorAll('.gallery-slide').length,projectCount);
+    assert.deepEqual(
+      [...document.querySelectorAll('.project-card a')].map(link=>link.getAttribute('href')),
+      ['ligre','walhalla','elfbar','ptm','tzn','catalog-copilot','ai-store-assistant'].map(slug=>`/work/${slug}/`),
+      'The project index must show WooCommerce work first, followed by the other agency work and the AI projects.',
+    );
     assert.ok(requests>0,'The standalone React app must fetch WordPress data.');
     assert.ok(document.body.textContent.includes('CMS EDIT IN REACT'));
     assert.ok(document.querySelector('.showcase-identity').textContent.includes('Applied AI Engineering'));
@@ -71,13 +77,16 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),featuredProject.title);
     const galleryCover=document.querySelector('.gallery-slide[data-position="0"] .project-cover img');
     assert.ok(galleryCover,'The featured project needs an image for the projected hover.');
-    assert.equal(galleryCover.getAttribute('src'),featuredProject.image);
+    assert.equal(galleryCover.getAttribute('src'),featuredProject.image || '/assets/work/ligre/homepage-walkthrough-poster.webp');
+    await click(galleryButton('Previous'));
+    await click(galleryButton('Previous'));
+    assert.equal(currentProject(),catalogCopilot.title);
     await click(document.querySelector('.gallery-current'));
-    assert.equal(window.location.pathname,featuredProject.path);
+    assert.equal(window.location.pathname,catalogCopilot.path);
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
     assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/catalog-copilot"]'));
-    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(featuredProject.image,window.location.origin).href);
+    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(catalogCopilot.image,window.location.origin).href);
     const demoLink=document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]');
     assert.match(document.getElementById(demoLink.getAttribute('aria-describedby')).textContent,/minute/);
     const copyPromptButtons=document.querySelectorAll('.demo-prompts button');
@@ -85,7 +94,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     let copiedPrompt;
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copiedPrompt=text;}}});
     await click(copyPromptButtons[0]);
-    assert.equal(copiedPrompt,featuredProject.demoPrompts[0].text);
+    assert.equal(copiedPrompt,catalogCopilot.demoPrompts[0].text);
     assert.match(promptFeedback.textContent,/copied/);
     navigator.clipboard.writeText=async()=>{throw new Error('Clipboard access denied');};
     await click(copyPromptButtons[1]);
@@ -103,9 +112,9 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await pressEscape(document.activeElement);
     assert.equal(window.location.pathname,'/','Escape must close a project preview.');
     assert.equal(document.querySelector('meta[property="og:image"]'),null);
-    assert.equal(currentProject(),featuredProject.title);
+    assert.equal(currentProject(),catalogCopilot.title);
     await pressEscape(document.activeElement);
-    assert.equal(currentProject(),featuredProject.title,'Escape on the gallery preserves the current slide.');
+    assert.equal(currentProject(),catalogCopilot.title,'Escape on the gallery preserves the current slide.');
     await click(galleryButton('Next'));
     assert.equal(currentProject(),storeAssistant.title);
     await click(document.querySelector('.gallery-current'));
@@ -134,7 +143,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),'LIGRE Coffee Equipment');
     await click(galleryButton('Previous'));
     assert.equal(currentProject(),storeAssistant.title);
-    await click(galleryButton('Previous'));
+    await click(galleryButton('Next'));
     assert.equal(currentProject(),featuredProject.title);
     await click(document.querySelector('.gallery-slide[data-position="-1"]'));
     assert.equal(window.location.pathname,lastProject.path,'An off-center card must open its own case study.');
@@ -174,7 +183,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('AI')));
     assert.deepEqual(
       [...document.querySelectorAll('.project-card h3')].map(title=>title.textContent),
-      [featuredProject.title,storeAssistant.title],
+      [catalogCopilot.title,storeAssistant.title],
     );
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('All')));
     await click(document.querySelector(`.project-card a[href="${lastProject.path}"]`));
@@ -289,8 +298,6 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click(aboutDialog.querySelector('.about-bar button'));
     await click(galleryButton('Next'));
     assert.equal(currentProject(),featuredProject.title,'Advancing from the last slide must wrap to the first.');
-    await click(galleryButton('Next'));
-    await click(galleryButton('Next'));
     await click(document.querySelector('.gallery-slide[data-position="0"]'));
     assert.equal(window.location.pathname,'/work/ligre/');
     const caseCover=document.querySelector('.case-media img');

@@ -83,8 +83,12 @@ const personalProjects = [catalogCopilot, storeAssistant];
 const personalSlugs = new Set(personalProjects.map(project => project.slug));
 
 export function includePersonalProjects(data) {
+  const publishedProjects = data.projects.filter(project => !personalSlugs.has(project.slug));
+  const wooCommerceProjects = publishedProjects.filter(project => project.categories.includes('woocommerce'));
+  const otherProjects = publishedProjects.filter(project => !project.categories.includes('woocommerce'));
+
   return {
     ...data,
-    projects: [...personalProjects, ...data.projects.filter(project => !personalSlugs.has(project.slug))],
+    projects: [...wooCommerceProjects, ...otherProjects, ...personalProjects],
   };
 }
