@@ -1,9 +1,7 @@
-export const appliedAiTitle = 'Applied AI Engineering';
-
 export function homeTitle(profile) {
-  return `${profile.name} — ${profile.role}, ${appliedAiTitle}`;
+  return `${profile.name} — ${profile.role.replace(/\bdeveloper\b/i, 'Developer')}`;
 }
 
 export function homeDescription(profile) {
-  return `${profile.intro} My applied AI work includes tool calling, policy retrieval, and LLM evaluation.`;
+  return `${profile.name} is a ${profile.role} in ${profile.location}, building custom themes, plugins and online stores.`;
 }

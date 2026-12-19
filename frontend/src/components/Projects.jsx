@@ -204,7 +204,7 @@ export function ProjectCard({project}) {
 
 export function ProjectIndex({projects}) {
   const [active, setActive] = useState('all');
-  const filters = [['all', 'All'], ['ai', 'AI'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end']];
+  const filters = [['all', 'All'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end']];
   const shown = projects.filter(project => active === 'all' || project.categories.includes(active));
 
   return (

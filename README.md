@@ -16,7 +16,9 @@ Homepage and case studies               Profile, projects and editing
 - `dist/`: prebuilt public frontend, including the homepage, five case study pages and a 404 page.
 - `install/momchil-headless-core.zip`: the ready-to-install WordPress plugin in the delivered package.
 
-React is bundled independently. The frontend does not use `wp.element`, a WordPress-rendered page, or an iframe. The public case study routes are `/work/ligre/`, `/work/walhalla/`, `/work/elfbar/`, `/work/tzn/` and `/work/ptm/`.
+React is bundled independently. The frontend does not use `wp.element`, a WordPress-rendered page, or an iframe. The public case study routes are `/work/ligre/`, `/work/walhalla/`, `/work/elfbar/`, `/work/tzn/` and `/work/ptm/`, with WooCommerce case studies listed first.
+
+The separate applied AI portfolio lives at [momchil-ai-portfolio.pages.dev](https://momchil-ai-portfolio.pages.dev); the header links to it from this site.
 
 ## Start locally
 
@@ -93,7 +95,7 @@ pnpm preview
 
 `preview` starts the built frontend on `http://127.0.0.1:4173` together with the local CMS and API bridge. The pre-rendered files are a snapshot; run content sync and build again after CMS edits to refresh initial HTML and social metadata. Runtime API requests still retrieve the latest published content.
 
-The source defaults to local development. Before static hosting, configure `VITE_WP_API_BASE` with the separately hosted WordPress API and rebuild. The `dist/` directory is the public deployment output. `_redirects` contains a fallback for new `/work/` routes on hosts supporting that format; configure equivalent rules on other hosts. Search indexing is disabled in the initial local draft and should be reviewed when choosing public hosting.
+The source defaults to local development. Before static hosting, configure `VITE_WP_API_BASE` with the separately hosted WordPress API and rebuild. The `dist/` directory is the public deployment output. `_redirects` contains a fallback for new `/work/` routes on hosts supporting that format; configure equivalent rules on other hosts. Search indexing is enabled for public hosting.
 
 ## Verification
 
@@ -117,10 +119,6 @@ The saved verification report is included as `verification.json`; each automated
 The `Portfolio build` GitHub Actions workflow runs on pushes to `main` and on pull requests. You can also start it from the repository’s **Actions** tab.
 
 It uses Node.js 24, installs the pnpm version pinned in `package.json`, installs dependencies with `pnpm install --frozen-lockfile`, and runs `pnpm build`. The build uses the saved WordPress content snapshot, so it can run without a live CMS. Run `pnpm verify` locally for the separate WordPress integration checks.
-
-## Later AI extension
-
-A separate WordPress plugin can add an **Ask about my work** assistant based on the published case studies and profile. The React chat interface would call that plugin’s backend endpoint. The current package has no chatbot, AI provider credentials, external AI calls or AI usage costs.
 
 ## References
 

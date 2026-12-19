@@ -4,12 +4,12 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
-import {includePersonalProjects} from '../frontend/src/personal-projects.js';
+import {orderProjects} from '../frontend/src/project-order.js';
 import {safeURL} from '../frontend/src/api.js';
 import {homeDescription,homeTitle} from '../frontend/src/profile-positioning.js';
 
 const snapshot=JSON.parse(await readFile(path.join(root,'frontend/public/content/portfolio.json'),'utf8').catch(()=>{throw new Error('Run pnpm content:sync once to export the WordPress content before building.');}));
-const data=includePersonalProjects(snapshot);
+const data=orderProjects(snapshot);
 await viteBuild({configFile:path.join(root,'vite.config.mjs')});
 
 const cvUrl = safeURL(data.profile.cvUrl);

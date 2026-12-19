@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {build as esbuild} from 'esbuild';
 import {root,startCMS,readPortfolio} from './runtime.mjs';
 import {safeJSON} from '../vite.config.mjs';
-import {includePersonalProjects} from '../frontend/src/personal-projects.js';
+import {orderProjects} from '../frontend/src/project-order.js';
 
 await mkdir(path.join(root,'.local'),{recursive:true});
 const storageDirectory='.local/verify-wp';
@@ -55,7 +55,7 @@ try{
   assert.ok(html.includes(initial.profile.name));
   assert.ok(render('/work/ligre/',edited).includes('CMS EDIT IN REACT'));
   assert.ok(!safeJSON({text:'</script><script>alert(1)</script>'}).includes('</script>'));
-  const publicProjects=includePersonalProjects(initial).projects;
+  const publicProjects=orderProjects(initial).projects;
   for(const route of ['index.html',...publicProjects.map(project=>`work/${project.slug}/index.html`),'404.html']){
     const page=await readFile(path.join(root,'dist',route),'utf8');
     assert.ok(page.includes('data-prerendered="true"'));

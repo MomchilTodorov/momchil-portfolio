@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {includePersonalProjects} from '../frontend/src/personal-projects.js';
+import {orderProjects} from '../frontend/src/project-order.js';
 
 export async function checkUI({initialData,html,fetchPortfolio}){
   const dom=new JSDOM(`<html><head><meta name="description"><meta property="og:title"><meta property="og:description"></head><body><div id="root">${html}</div></body></html>`,{url:'http://portfolio.test/',pretendToBeVisual:true});
@@ -51,11 +51,11 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     })));
     await settle();
   }
-  const {projects}=includePersonalProjects(initialData);
+  const {projects}=orderProjects(initialData);
   const projectCount=projects.length;
   const featuredProject=projects[0];
-  const catalogCopilot=projects.find(project=>project.slug==='catalog-copilot');
-  const storeAssistant=projects.find(project=>project.slug==='ai-store-assistant');
+  const ptm=projects.find(project=>project.slug==='ptm');
+  const tzn=projects.find(project=>project.slug==='tzn');
   const lastProject=projects.at(-1);
   try{
     await act(async()=>{reactRoot=hydrateRoot(document.getElementById('root'),application(initialData),{onRecoverableError:error=>errors.push(error.message)});});
@@ -64,12 +64,18 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelectorAll('.gallery-slide').length,projectCount);
     assert.deepEqual(
       [...document.querySelectorAll('.project-card a')].map(link=>link.getAttribute('href')),
-      ['ligre','walhalla','elfbar','ptm','tzn','catalog-copilot','ai-store-assistant'].map(slug=>`/work/${slug}/`),
-      'The project index must show WooCommerce work first, followed by the other agency work and the AI projects.',
+      ['ligre','walhalla','elfbar','ptm','tzn'].map(slug=>`/work/${slug}/`),
+      'The project index must show the WooCommerce case studies first.',
     );
     assert.ok(requests>0,'The standalone React app must fetch WordPress data.');
     assert.ok(document.body.textContent.includes('CMS EDIT IN REACT'));
-    assert.ok(document.querySelector('.showcase-identity').textContent.includes('Applied AI Engineering'));
+    assert.ok(document.querySelector('.showcase-identity').textContent.includes('WordPress & WooCommerce developer'));
+    assert.doesNotMatch(document.querySelector('.showcase-identity').textContent,/Applied AI Engineering/);
+    const aiLink=document.querySelector('.showcase-ai');
+    assert.ok(aiLink,'The header must link to the applied AI portfolio.');
+    assert.equal(aiLink.href,'https://momchil-ai-portfolio.pages.dev/');
+    assert.equal(aiLink.target,'_blank');
+    assert.ok(aiLink.relList.contains('noopener'));
     assert.equal(errors.length,0,'React hydration must match the prerendered HTML.');
     assert.notEqual(document.activeElement,document.getElementById('main'),'Initial hydration must preserve the current focus.');
     const currentProject=()=>document.querySelector('.gallery-current').textContent;
@@ -80,55 +86,26 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(galleryCover.getAttribute('src'),featuredProject.image || '/assets/work/ligre/homepage-walkthrough-poster.webp');
     await click(galleryButton('Previous'));
     await click(galleryButton('Previous'));
-    assert.equal(currentProject(),catalogCopilot.title);
+    assert.equal(currentProject(),ptm.title);
     await click(document.querySelector('.gallery-current'));
-    assert.equal(window.location.pathname,catalogCopilot.path);
-    assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
-    assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
-    assert.ok(document.querySelector('.case-project-links a[href="https://github.com/MomchilTodorov/catalog-copilot"]'));
-    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(catalogCopilot.image,window.location.origin).href);
-    const demoLink=document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]');
-    assert.match(document.getElementById(demoLink.getAttribute('aria-describedby')).textContent,/minute/);
-    const copyPromptButtons=document.querySelectorAll('.demo-prompts button');
-    const promptFeedback=document.querySelector('.demo-prompts [role="status"]');
-    let copiedPrompt;
-    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copiedPrompt=text;}}});
-    await click(copyPromptButtons[0]);
-    assert.equal(copiedPrompt,catalogCopilot.demoPrompts[0].text);
-    assert.match(promptFeedback.textContent,/copied/);
-    navigator.clipboard.writeText=async()=>{throw new Error('Clipboard access denied');};
-    await click(copyPromptButtons[1]);
-    assert.match(promptFeedback.textContent,/copy it manually/);
-    assert.equal(document.querySelectorAll('.catalog-tool-trace li').length,3);
-    assert.deepEqual(
-      Array.from(document.querySelectorAll('.catalog-benchmark tbody td'), cell=>cell.textContent),
-      ['92.4%','87.5%','79.2%'],
-    );
-    const n8nSource = document.querySelector('.case-body a[href="https://github.com/MomchilTodorov/n8n-nodes-catalog-copilot"]');
-    assert.ok(n8nSource, 'The Catalog Copilot case study must link to the n8n node source.');
-    assert.equal(n8nSource.textContent, 'View the n8n node source');
-    assert.equal(n8nSource.target, '_blank');
-    assert.ok(n8nSource.relList.contains('noopener'));
+    assert.equal(window.location.pathname,ptm.path);
+    assert.equal(document.querySelector('.case-agency').textContent,'Agency: tzn digital ventures');
+    assert.ok(document.querySelector(`.case-header a[href="${ptm.clientUrl}"]`));
+    assert.equal(document.querySelector('.case-project-links'),null,'Agency case studies do not show demo or source links.');
+    assert.equal(document.querySelector('.demo-prompts'),null);
+    assert.equal(document.querySelector('meta[property="og:image"]'),null);
+    assert.ok(document.querySelector('.case-body').textContent.length>100);
     await pressEscape(document.activeElement);
     assert.equal(window.location.pathname,'/','Escape must close a project preview.');
-    assert.equal(document.querySelector('meta[property="og:image"]'),null);
-    assert.equal(currentProject(),catalogCopilot.title);
+    assert.equal(currentProject(),ptm.title);
     await pressEscape(document.activeElement);
-    assert.equal(currentProject(),catalogCopilot.title,'Escape on the gallery preserves the current slide.');
+    assert.equal(currentProject(),ptm.title,'Escape on the gallery preserves the current slide.');
     await click(galleryButton('Next'));
-    assert.equal(currentProject(),storeAssistant.title);
+    assert.equal(currentProject(),tzn.title);
     await click(document.querySelector('.gallery-current'));
-    assert.equal(window.location.pathname,storeAssistant.path);
-    assert.ok(document.querySelector('.case-project-links a[href="https://ai-project-starter.onrender.com/"]'));
-    assert.equal(document.querySelector('meta[property="og:image"]').content,new URL(storeAssistant.image,window.location.origin).href);
-    await pressEscape(document.activeElement);
-    assert.equal(currentProject(),storeAssistant.title);
-    await click(galleryButton('Next'));
-    assert.equal(currentProject(),'LIGRE Coffee Equipment');
-    await click(galleryButton('Next'));
-    assert.equal(currentProject(),'Walhalla Weine');
-    await click(document.querySelector('.gallery-current'));
-    assert.equal(window.location.pathname,'/work/walhalla/');
+    assert.equal(window.location.pathname,tzn.path);
+    assert.equal(document.querySelector('.case-agency').textContent,'Agency: tzn digital ventures');
+    assert.ok(document.querySelector('.case-body').textContent.length>100);
     await act(async()=>{
       await new Promise(resolve=>{
         window.addEventListener('popstate',resolve,{once:true});
@@ -136,13 +113,17 @@ export async function checkUI({initialData,html,fetchPortfolio}){
       });
     });
     assert.equal(window.location.pathname,'/');
-    assert.equal(currentProject(),'Walhalla Weine','Browser Back must restore the gallery selection.');
+    assert.equal(currentProject(),tzn.title,'Browser Back must restore the gallery selection.');
     await act(async()=>document.querySelector('.gallery-current').dispatchEvent(
       new dom.window.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}),
     ));
-    assert.equal(currentProject(),'LIGRE Coffee Equipment');
-    await click(galleryButton('Previous'));
-    assert.equal(currentProject(),storeAssistant.title);
+    assert.equal(currentProject(),ptm.title);
+    await click(galleryButton('Next'));
+    assert.equal(currentProject(),tzn.title);
+    await click(document.querySelector('.gallery-current'));
+    assert.equal(window.location.pathname,tzn.path);
+    await pressEscape(document.activeElement);
+    assert.equal(currentProject(),tzn.title);
     await click(galleryButton('Next'));
     assert.equal(currentProject(),featuredProject.title);
     await click(document.querySelector('.gallery-slide[data-position="-1"]'));
@@ -180,10 +161,10 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('Front end')));
     assert.equal(document.querySelectorAll('.project-card').length,1);
     assert.ok(document.querySelector('.project-card').textContent.includes('tzn Digital'));
-    await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('AI')));
+    await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('WooCommerce')));
     assert.deepEqual(
       [...document.querySelectorAll('.project-card h3')].map(title=>title.textContent),
-      [catalogCopilot.title,storeAssistant.title],
+      ['LIGRE Coffee Equipment','Walhalla Weine','Elfbar.de','PTM Mechatronics'],
     );
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('All')));
     await click(document.querySelector(`.project-card a[href="${lastProject.path}"]`));
