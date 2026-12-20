@@ -204,14 +204,14 @@ export function ProjectCard({project}) {
 
 export function ProjectIndex({projects}) {
   const [active, setActive] = useState('all');
-  const filters = [['all', 'All'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end']];
+  const filters = [['all', 'All'], ['woocommerce', 'WooCommerce'], ['integrations', 'Integrations'], ['frontend', 'Front end'], ['ai', 'AI']];
   const shown = projects.filter(project => active === 'all' || project.categories.includes(active));
 
   return (
     <section className="work-section wrap" aria-labelledby="work-heading">
       <div className="section-intro">
         <h2 id="work-heading">Selected work</h2>
-        <p className="section-description">Independent projects and work with agency teams.</p>
+        <p className="section-description">WordPress and WooCommerce client work and independent AI projects.</p>
       </div>
       <div className="work-toolbar">
         <div className="filters" role="group" aria-label="Filter projects">

@@ -64,18 +64,15 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.querySelectorAll('.gallery-slide').length,projectCount);
     assert.deepEqual(
       [...document.querySelectorAll('.project-card a')].map(link=>link.getAttribute('href')),
-      ['ligre','walhalla','elfbar','ptm','tzn'].map(slug=>`/work/${slug}/`),
+      ['ligre','walhalla','elfbar','ptm','tzn','catalog-copilot','ai-store-assistant'].map(slug=>`/work/${slug}/`),
       'The project index must show the WooCommerce case studies first.',
     );
     assert.ok(requests>0,'The standalone React app must fetch WordPress data.');
     assert.ok(document.body.textContent.includes('CMS EDIT IN REACT'));
-    assert.ok(document.querySelector('.showcase-identity').textContent.includes('WordPress & WooCommerce developer'));
-    assert.doesNotMatch(document.querySelector('.showcase-identity').textContent,/Applied AI Engineering/);
-    const aiLink=document.querySelector('.showcase-ai');
-    assert.ok(aiLink,'The header must link to the applied AI portfolio.');
-    assert.equal(aiLink.href,'https://momchil-ai-portfolio.pages.dev/');
-    assert.equal(aiLink.target,'_blank');
-    assert.ok(aiLink.relList.contains('noopener'));
+    assert.equal(document.querySelector('.showcase-identity p').textContent,'Software & Web Developer · Applied AI');
+    assert.equal(document.querySelector('.about-details strong').textContent,initialData.profile.role);
+    assert.equal(document.querySelector('.showcase-header a'),null);
+    assert.equal(document.querySelector('.about-links a[download]').getAttribute('href'),'/assets/momchil-todorov-cv.pdf');
     assert.equal(errors.length,0,'React hydration must match the prerendered HTML.');
     assert.notEqual(document.activeElement,document.getElementById('main'),'Initial hydration must preserve the current focus.');
     const currentProject=()=>document.querySelector('.gallery-current').textContent;
@@ -84,6 +81,16 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     const galleryCover=document.querySelector('.gallery-slide[data-position="0"] .project-cover img');
     assert.ok(galleryCover,'The featured project needs an image for the projected hover.');
     assert.equal(galleryCover.getAttribute('src'),featuredProject.image || '/assets/work/ligre/homepage-walkthrough-poster.webp');
+    await click(galleryButton('Previous'));
+    await click(galleryButton('Previous'));
+    assert.equal(currentProject(),'Catalog Copilot');
+    await click(document.querySelector('.gallery-current'));
+    assert.equal(window.location.pathname,'/work/catalog-copilot/');
+    assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
+    assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
+    assert.ok(document.querySelector('.case-body a[href="https://github.com/MomchilTodorov/n8n-nodes-catalog-copilot"]'));
+    assert.equal(document.querySelectorAll('.demo-prompts button').length,2);
+    await pressEscape(document.activeElement);
     await click(galleryButton('Previous'));
     await click(galleryButton('Previous'));
     assert.equal(currentProject(),ptm.title);
@@ -125,9 +132,12 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await pressEscape(document.activeElement);
     assert.equal(currentProject(),tzn.title);
     await click(galleryButton('Next'));
+    await click(galleryButton('Next'));
+    await click(galleryButton('Next'));
     assert.equal(currentProject(),featuredProject.title);
     await click(document.querySelector('.gallery-slide[data-position="-1"]'));
     assert.equal(window.location.pathname,lastProject.path,'An off-center card must open its own case study.');
+    assert.ok(document.querySelector('.case-project-links a[href="https://ai-project-starter.onrender.com/"]'));
     await click(document.querySelector('.back-link'));
     assert.equal(currentProject(),lastProject.title);
     await click(document.querySelector('.showcase-about'));
@@ -165,6 +175,11 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.deepEqual(
       [...document.querySelectorAll('.project-card h3')].map(title=>title.textContent),
       ['LIGRE Coffee Equipment','Walhalla Weine','Elfbar.de','PTM Mechatronics'],
+    );
+    await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('AI')));
+    assert.deepEqual(
+      [...document.querySelectorAll('.project-card h3')].map(title=>title.textContent),
+      ['Catalog Copilot','AI Store Assistant'],
     );
     await click([...document.querySelectorAll('.filter')].find(button=>button.textContent.startsWith('All')));
     await click(document.querySelector(`.project-card a[href="${lastProject.path}"]`));

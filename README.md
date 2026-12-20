@@ -13,12 +13,10 @@ Homepage and case studies               Profile, projects and editing
 - `frontend/src/`: all public page layouts, navigation, project filtering, contact interactions, loading and error states.
 - `wordpress/plugins/momchil-headless-core/`: the WordPress content model, profile settings, CV project importer and public REST API.
 - `scripts/`: local development, CMS content export, React prerendering and verification.
-- `dist/`: prebuilt public frontend, including the homepage, five case study pages and a 404 page.
+- `dist/`: prebuilt public frontend, including the homepage, seven case study pages and a 404 page.
 - `install/momchil-headless-core.zip`: the ready-to-install WordPress plugin in the delivered package.
 
-React is bundled independently. The frontend does not use `wp.element`, a WordPress-rendered page, or an iframe. The public case study routes are `/work/ligre/`, `/work/walhalla/`, `/work/elfbar/`, `/work/tzn/` and `/work/ptm/`, with WooCommerce case studies listed first.
-
-The separate applied AI portfolio lives at [momchil-ai-portfolio.pages.dev](https://momchil-ai-portfolio.pages.dev); the header links to it from this site.
+React is bundled independently. The frontend does not use `wp.element`, a WordPress-rendered page, or an iframe. The client case studies are `/work/ligre/`, `/work/walhalla/`, `/work/elfbar/`, `/work/ptm/` and `/work/tzn/`, with WooCommerce listed first. The independent AI case studies are `/work/catalog-copilot/` and `/work/ai-store-assistant/`.
 
 ## Start locally
 
@@ -59,7 +57,7 @@ The first run downloads the pinned WordPress 7.1.4 development runtime and impor
 
 Reload the React site to see the latest CMS data. Homepage profile fields and case study content come from the WordPress API. General section headings and the design live in the React components.
 
-The case studies draw on the CV and project materials. The existing DOCX CV is available through the frontend’s download link. Project diagrams are original technical illustrations; the portfolio credits the agency work and notes that the live client sites may have changed.
+The case studies draw on the CV and project materials. The PDF CV is available through the frontend’s download link. Project diagrams are original technical illustrations; the portfolio credits the agency work and notes that the live client sites may have changed.
 
 ## Use an existing WordPress installation
 

@@ -1,10 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {useLocation} from 'react-router-dom';
 import {safeURL} from '../api.js';
+import {portfolioHeadline} from '../profile-positioning.js';
 import Expertise from './Expertise.jsx';
 import {ProjectIndex} from './Projects.jsx';
-
-const aiPortfolio = 'https://momchil-ai-portfolio.pages.dev';
 
 function getFragmentId(hash) {
   const fragment = hash.slice(1);
@@ -20,6 +19,9 @@ export function Header({profile, projects}) {
   const panel = useRef(null);
   const trigger = useRef(null);
   const {hash} = useLocation();
+  const cvUrl = safeURL(profile.cvUrl === '/assets/momchil-todorov-cv.docx'
+    ? '/assets/momchil-todorov-cv.pdf'
+    : profile.cvUrl);
 
   useEffect(() => {
     if (!['about', 'contact', 'expertise'].includes(getFragmentId(hash))) return;
@@ -33,15 +35,11 @@ export function Header({profile, projects}) {
       <header className="showcase-header">
         <div className="showcase-identity">
           <h1>{profile.name}</h1>
-          <p>{profile.role}</p>
+          <p>{portfolioHeadline}</p>
         </div>
-        <div className="showcase-actions">
-          <a className="showcase-ai" href={aiPortfolio} target="_blank" rel="noopener noreferrer"
-            aria-label="Applied AI portfolio (opens in a new tab)">AI work <span aria-hidden="true">↗</span></a>
-          <button ref={trigger} className="showcase-about" type="button" onClick={() => panel.current.showModal()} aria-haspopup="dialog">
-            About
-          </button>
-        </div>
+        <button ref={trigger} className="showcase-about" type="button" onClick={() => panel.current.showModal()} aria-haspopup="dialog">
+          About
+        </button>
       </header>
       <dialog
         ref={panel}
@@ -64,7 +62,7 @@ export function Header({profile, projects}) {
             <Contact profile={profile}/>
           </div>
           <div className="about-links">
-            {safeURL(profile.cvUrl) && <a href={safeURL(profile.cvUrl)} download>Download CV</a>}
+            {cvUrl && <a href={cvUrl} download>Download CV</a>}
             <a href="https://github.com/MomchilTodorov" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub</a>
             <a href={`mailto:${profile.email}`}>Email</a>
           </div>
