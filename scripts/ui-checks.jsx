@@ -295,16 +295,21 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.deepEqual(anchorErrors,[],'A malformed URL fragment must not throw.');
     assert.equal(scrollTarget,'work','An encoded URL fragment must still scroll to its target.');
     assert.equal(document.activeElement,focusedProject,'Section navigation must preserve keyboard focus on the same page.');
-    scrollTarget=undefined;
-    await act(async()=>{
-      window.history.pushState({},'','#%63ontact');
-      window.dispatchEvent(new dom.window.PopStateEvent('popstate'));
-    });
-    await frame();
     const aboutDialog=document.querySelector('.about-dialog');
-    assert.equal(aboutDialog.open,true,'An encoded contact link must open the About panel.');
-    assert.equal(scrollTarget,'contact');
+    for (const [hash, section] of [['#%63ontact','contact'],['#expertise','expertise'],['#about','about']]) {
+      scrollTarget=undefined;
+      await act(async()=>{
+        window.history.pushState({},'',hash);
+        window.dispatchEvent(new dom.window.PopStateEvent('popstate'));
+      });
+      await frame();
+      assert.equal(aboutDialog.open,true,'A deep link to an About section must open the panel.');
+      assert.equal(scrollTarget,section);
+      assert.equal(document.activeElement,document.getElementById(`${section}-heading`),
+        'The linked section heading must receive keyboard focus.');
+    }
     await click(aboutDialog.querySelector('.about-bar button'));
+    assert.equal(document.activeElement,document.querySelector('.showcase-about'));
     await click(galleryButton('Next'));
     assert.equal(currentProject(),featuredProject.title,'Advancing from the last slide must wrap to the first.');
     await click(document.querySelector('.gallery-slide[data-position="0"]'));

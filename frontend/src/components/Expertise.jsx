@@ -2,7 +2,7 @@ export default function Expertise() {
   return (
     <section className="expertise-section" id="expertise" aria-labelledby="expertise-heading">
       <div className="wrap expertise-inner">
-        <div className="expertise-heading"><h2 id="expertise-heading">What I work on</h2></div>
+        <div className="expertise-heading"><h2 id="expertise-heading" tabIndex={-1}>What I work on</h2></div>
         <div className="expertise-list">
           <div className="expertise-item">
             <h3>WordPress development</h3>

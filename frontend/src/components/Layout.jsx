@@ -25,9 +25,11 @@ export function Header({profile, projects}) {
     : profile.cvUrl);
 
   useEffect(() => {
-    if (!['about', 'contact', 'expertise'].includes(getFragmentId(hash))) return;
+    const section = getFragmentId(hash);
+    if (!['about', 'contact', 'expertise'].includes(section)) return;
     const dialog = panel.current;
     if (!dialog.open) dialog.showModal();
+    dialog.querySelector(`#${section}-heading`)?.focus({preventScroll: true});
   }, [hash]);
 
   return (
@@ -77,7 +79,7 @@ export function About({profile}) {
   return (
     <section className="about-section wrap" id="about" aria-labelledby="about-heading">
       <div className="about-heading">
-        <h2 id="about-heading">Experience</h2>
+        <h2 id="about-heading" tabIndex={-1}>Experience</h2>
         <p className="about-location">Based in {profile.location}</p>
       </div>
       <div className="about-content">
@@ -128,7 +130,7 @@ export function Contact({profile}) {
       <div className="contact-panel">
         <div>
           <p className="eyebrow">Get in touch</p>
-          <h2 id="contact-heading">Contact me</h2>
+          <h2 id="contact-heading" tabIndex={-1}>Contact me</h2>
           <p className="contact-description">If you’re hiring a WordPress or WooCommerce developer, send me an email.</p>
           <a ref={emailLink} className="email-link" href={`mailto:${profile.email}`}>
             <span ref={emailText}>{profile.email}</span> <span aria-hidden="true">↗</span>
