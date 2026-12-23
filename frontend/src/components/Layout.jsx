@@ -4,6 +4,7 @@ import {safeURL} from '../api.js';
 import {portfolioHeadline} from '../profile-positioning.js';
 import Expertise from './Expertise.jsx';
 import {ProjectIndex} from './Projects.jsx';
+import {selectText} from './selectText.js';
 
 function getFragmentId(hash) {
   const fragment = hash.slice(1);
@@ -93,6 +94,8 @@ export function About({profile}) {
 }
 
 export function Contact({profile}) {
+  const emailLink = useRef(null);
+  const emailText = useRef(null);
   const [label, setLabel] = useState('Copy email');
   const [announcement, setAnnouncement] = useState('');
   const [copying, setCopying] = useState(false);
@@ -112,7 +115,9 @@ export function Contact({profile}) {
       setAnnouncement('Email address copied to clipboard.');
     } catch {
       setLabel('Select email to copy');
-      setAnnouncement('Select the email address and use your browser’s copy command.');
+      setAnnouncement(selectText(emailText.current, emailLink.current)
+        ? 'Email address selected. Use your browser’s copy command.'
+        : 'Select the email address and use your browser’s copy command.');
     } finally {
       setCopying(false);
     }
@@ -125,7 +130,9 @@ export function Contact({profile}) {
           <p className="eyebrow">Get in touch</p>
           <h2 id="contact-heading">Contact me</h2>
           <p className="contact-description">If you’re hiring a WordPress or WooCommerce developer, send me an email.</p>
-          <a className="email-link" href={`mailto:${profile.email}`}>{profile.email} <span aria-hidden="true">↗</span></a>
+          <a ref={emailLink} className="email-link" href={`mailto:${profile.email}`}>
+            <span ref={emailText}>{profile.email}</span> <span aria-hidden="true">↗</span>
+          </a>
         </div>
         <button className="button button-secondary copy-email" type="button" onClick={copy} disabled={copying} aria-busy={copying}>
           <span className="copy-label">{copying ? 'Copying email…' : label}</span>

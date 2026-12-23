@@ -175,7 +175,9 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await click(copyButton);
     assert.equal(copyButton.disabled,false,'Clipboard failure must leave the button available for another attempt.');
     assert.equal(copyButton.textContent,'Select email to copy');
-    assert.ok(document.querySelector('.contact-panel [role="status"]').textContent.includes('browser’s copy command'));
+    assert.equal(window.getSelection().toString(),initialData.profile.email,'The fallback must select only the address.');
+    assert.equal(document.activeElement,document.querySelector('.email-link'));
+    assert.match(document.querySelector('.contact-panel [role="status"]').textContent,/Email address selected/);
     navigator.clipboard.writeText=async email=>{copiedEmails.push(email);};
     await click(copyButton);
     assert.equal(copyButton.textContent,'Email copied','Copying must recover after a clipboard failure.');

@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {selectText} from './selectText.js';
 
 export default function DemoPrompts({prompts}) {
   const [copying, setCopying] = useState(false);
@@ -11,13 +12,7 @@ export default function DemoPrompts({prompts}) {
       await navigator.clipboard.writeText(text);
       setFeedback(`${label} prompt copied.`);
     } catch {
-      const selection = window.getSelection();
-      if (promptText?.isConnected && selection) {
-        promptText.focus({preventScroll: true});
-        const range = document.createRange();
-        range.selectNodeContents(promptText);
-        selection.removeAllRanges();
-        selection.addRange(range);
+      if (selectText(promptText)) {
         setFeedback('Prompt selected. Use your browser’s copy command.');
       } else {
         setFeedback('Select the prompt text to copy it manually.');
