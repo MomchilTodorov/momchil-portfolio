@@ -38,7 +38,12 @@ await esbuild({entryPoints:[path.join(root,'frontend/src/entry-server.jsx')],out
 const {render}=await import(pathToFileURL(serverBundle).href+'?build='+Date.now());
 const template=await readFile(path.join(root,'dist/index.html'),'utf8');
 const env=loadEnv('production',root,'');
-const origin=process.env.PUBLIC_SITE_URL||env.PUBLIC_SITE_URL||'';
+const publicSiteUrl=(process.env.PUBLIC_SITE_URL||env.PUBLIC_SITE_URL||'').trim();
+const publicSite=publicSiteUrl ? new URL(publicSiteUrl) : null;
+if(publicSite&&!['http:','https:'].includes(publicSite.protocol)){
+  throw new Error('PUBLIC_SITE_URL must use HTTP or HTTPS.');
+}
+const origin=publicSite?.origin||'';
 const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const routes=['/',...data.projects.map(project=>`/work/${project.slug}/`),'/404/'];
 for(const route of routes){
@@ -50,10 +55,13 @@ for(const route of routes){
     .replace(/(<meta name="description" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(description)}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(title)}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/,(_,prefix)=>`${prefix}${escape(description)}"`);
-  if(origin&&route!=='/404/'){
+  const originMeta=origin ? `<meta name="portfolio-origin" content="${escape(origin)}">` : '';
+  if(route==='/404/'){
+    html=html.replace('</head>',()=>`${originMeta}<meta name="robots" content="noindex" data-portfolio-robots></head>`);
+  }else if(origin){
     const image=project?.kind==='personal' && safeURL(project.image);
     const preview=image ? `<meta property="og:image" content="${escape(new URL(image,origin).href)}">` : '';
-    html=html.replace('</head>',()=>`<link rel="canonical" href="${escape(new URL(route,origin).href)}">${preview}</head>`);
+    html=html.replace('</head>',()=>`${originMeta}<link rel="canonical" href="${escape(new URL(route,origin).href)}">${preview}</head>`);
   }
   const destination=route==='/404/'?path.join(root,'dist/404.html'):path.join(root,'dist',route,'index.html');
   await mkdir(path.dirname(destination),{recursive:true});

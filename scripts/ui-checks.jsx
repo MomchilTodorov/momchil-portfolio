@@ -3,7 +3,7 @@ import {JSDOM} from 'jsdom';
 import {orderProjects} from '../frontend/src/project-order.js';
 
 export async function checkUI({initialData,html,fetchPortfolio}){
-  const dom=new JSDOM(`<html><head><meta name="description"><meta property="og:title"><meta property="og:description"></head><body><div id="root">${html}</div></body></html>`,{url:'http://portfolio.test/',pretendToBeVisual:true});
+  const dom=new JSDOM(`<html><head><meta name="description"><meta property="og:title"><meta property="og:description"><meta name="portfolio-origin" content="https://portfolio.example"></head><body><div id="root">${html}</div></body></html>`,{url:'http://portfolio.test/',pretendToBeVisual:true});
   const originals={};
   for(const key of ['window','document','navigator','HTMLElement','MouseEvent','PopStateEvent','requestAnimationFrame','cancelAnimationFrame']){
     originals[key]=Object.getOwnPropertyDescriptor(globalThis,key);
@@ -86,6 +86,9 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(currentProject(),'Catalog Copilot');
     await click(document.querySelector('.gallery-current'));
     assert.equal(window.location.pathname,'/work/catalog-copilot/');
+    assert.equal(document.querySelector('link[rel="canonical"]').href,'https://portfolio.example/work/catalog-copilot/');
+    assert.equal(document.querySelector('meta[property="og:image"]').content,
+      'https://portfolio.example/assets/work/catalog-copilot/cover.png');
     assert.equal(document.querySelector('.case-agency').textContent,'Personal project');
     assert.ok(document.querySelector('.case-project-links a[href="https://catalog-copilot.onrender.com/"]'));
     assert.ok(document.querySelector('.case-body a[href="https://github.com/MomchilTodorov/n8n-nodes-catalog-copilot"]'));
@@ -323,6 +326,8 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     await act(async()=>{window.history.pushState({},'', '/work/not-a-project/');window.dispatchEvent(new dom.window.PopStateEvent('popstate'));});
     assert.ok(document.body.textContent.includes('404 / PAGE NOT FOUND'));
     assert.equal(document.activeElement,document.getElementById('main'),'The 404 route must also receive keyboard focus.');
+    assert.equal(document.querySelector('meta[name="robots"]').content,'noindex');
+    assert.equal(document.querySelector('link[rel="canonical"]'),null);
     const normalFetch=globalThis.fetch;
     let finishCaseRequest;
     globalThis.fetch=()=>new Promise(resolve=>{finishCaseRequest=resolve;});
@@ -335,11 +340,14 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     assert.equal(document.title,`Case study unavailable — ${initialData.profile.name}`);
     assert.equal(document.querySelector('meta[property="og:title"]').content,document.title);
     assert.equal(document.querySelector('meta[name="description"]').content,'This case study couldn’t be loaded. Please try again.');
-    assert.equal(document.querySelector('link[rel="canonical"]').href,'http://portfolio.test/work/not-a-project/');
+    assert.equal(document.querySelector('link[rel="canonical"]').href,'https://portfolio.example/work/not-a-project/');
+    assert.equal(document.querySelector('meta[name="robots"]'),null);
     globalThis.fetch=normalFetch;
     await click(document.querySelector('.case-page button'));
     assert.ok(document.title.startsWith('Page not found'),'A successful retry must replace the unavailable metadata.');
     await act(async()=>{window.history.pushState({},'', '/');window.dispatchEvent(new dom.window.PopStateEvent('popstate'));});
+    assert.equal(document.querySelector('meta[name="robots"]'),null);
+    assert.equal(document.querySelector('link[rel="canonical"]').href,'https://portfolio.example/');
     fail=true;
     await act(async()=>reactRoot.render(application(null,'failure')));
     await settle();

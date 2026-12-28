@@ -163,13 +163,14 @@ export function RouteEffects() {
   return null;
 }
 
-export function PageMeta({title, description, image}) {
+export function PageMeta({title, description, image, indexable = true}) {
   const {pathname} = useLocation();
   useEffect(() => {
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+    const origin = document.querySelector('meta[name="portfolio-origin"]')?.content || window.location.origin;
     const imageURL = safeURL(image);
     let preview = document.querySelector('meta[property="og:image"]');
     if (imageURL) {
@@ -178,17 +179,31 @@ export function PageMeta({title, description, image}) {
         preview.setAttribute('property', 'og:image');
         document.head.appendChild(preview);
       }
-      preview.content = new URL(imageURL, window.location.origin).href;
+      preview.content = new URL(imageURL, origin).href;
     } else {
       preview?.remove();
     }
     let canonical = document.querySelector('link[rel="canonical"]');
+    let robots = document.querySelector('meta[name="robots"][data-portfolio-robots]');
+    if (!indexable) {
+      canonical?.remove();
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        robots.setAttribute('data-portfolio-robots', '');
+        document.head.appendChild(robots);
+      }
+      robots.content = 'noindex';
+      return;
+    }
+    robots?.remove();
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = new URL(pathname, window.location.origin).href;
-  }, [title, description, image, pathname]);
+    const route = pathname.endsWith('/') ? pathname : `${pathname}/`;
+    canonical.href = new URL(route, origin).href;
+  }, [title, description, image, indexable, pathname]);
   return null;
 }

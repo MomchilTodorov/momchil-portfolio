@@ -61,6 +61,10 @@ try{
     assert.ok(page.includes('data-prerendered="true"'));
     assert.ok(!page.includes('<!--app-html-->'));
     assert.ok(!page.includes('wp-element'));
+    if(route==='404.html'){
+      assert.match(page,/<meta name="robots" content="noindex"/);
+      assert.ok(!page.includes('rel="canonical"'));
+    }
   }
   await esbuild({entryPoints:[path.join(root,'scripts/ui-checks.jsx')],outfile:path.join(root,'.local/ui-checks.mjs'),bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',define:{'import.meta.env.VITE_WP_API_BASE':JSON.stringify('/api/')}});
   const {checkUI}=await import(pathToFileURL(path.join(root,'.local/ui-checks.mjs')).href+'?verify='+Date.now());
