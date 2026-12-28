@@ -45,7 +45,8 @@ if(publicSite&&!['http:','https:'].includes(publicSite.protocol)){
 }
 const origin=publicSite?.origin||'';
 const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const routes=['/',...data.projects.map(project=>`/work/${project.slug}/`),'/404/'];
+const publicRoutes=['/',...data.projects.map(project=>`/work/${project.slug}/`)];
+const routes=[...publicRoutes,'/404/'];
 for(const route of routes){
   const project=data.projects.find(item=>route===`/work/${item.slug}/`);
   const title=route==='/404/'?'Page not found — '+data.profile.name:project?project.title+' — '+data.profile.name:homeTitle(data.profile);
@@ -66,5 +67,17 @@ for(const route of routes){
   const destination=route==='/404/'?path.join(root,'dist/404.html'):path.join(root,'dist',route,'index.html');
   await mkdir(path.dirname(destination),{recursive:true});
   await writeFile(destination,html);
+}
+if(origin){
+  const entries=publicRoutes.map(route=>`  <url><loc>${escape(new URL(route,origin).href)}</loc></url>`);
+  const sitemap=[
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries,
+    '</urlset>',
+    '',
+  ].join('\n');
+  await writeFile(path.join(root,'dist/sitemap.xml'),sitemap);
+  await writeFile(path.join(root,'dist/robots.txt'),`User-agent: *\nSitemap: ${new URL('/sitemap.xml',origin).href}\n`);
 }
 console.log(`Prerendered ${routes.length} React pages from WordPress content. No PHP theme renders the public frontend.`);

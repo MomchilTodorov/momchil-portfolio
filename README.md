@@ -91,6 +91,8 @@ pnpm preview
 
 `build` bundles React and prerenders the current homepage and case study pages using `react-dom/server`. Each page contains its initial content and metadata before JavaScript runs. The browser hydrates that React markup and refreshes it from the WordPress API.
 
+Set `PUBLIC_SITE_URL` to the canonical production address to generate `dist/sitemap.xml` and a `dist/robots.txt` that points to it. The sitemap lists the homepage and the case studies included in the build. The generated 404 page carries `noindex`.
+
 `preview` starts the built frontend on `http://127.0.0.1:4173` together with the local CMS and API bridge. The pre-rendered files are a snapshot; run content sync and build again after CMS edits to refresh initial HTML and social metadata. Runtime API requests still retrieve the latest published content.
 
 The source defaults to local development. Before static hosting, configure `VITE_WP_API_BASE` with the separately hosted WordPress API and rebuild. The `dist/` directory is the public deployment output. `_redirects` contains a fallback for new `/work/` routes on hosts supporting that format; configure equivalent rules on other hosts. Search indexing is enabled for public hosting.
