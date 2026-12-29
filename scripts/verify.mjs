@@ -56,16 +56,6 @@ try{
   assert.ok(render('/work/ligre/',edited).includes('CMS EDIT IN REACT'));
   assert.ok(!safeJSON({text:'</script><script>alert(1)</script>'}).includes('</script>'));
   const publicProjects=orderProjects(initial).projects;
-  for(const route of ['index.html',...publicProjects.map(project=>`work/${project.slug}/index.html`),'404.html']){
-    const page=await readFile(path.join(root,'dist',route),'utf8');
-    assert.ok(page.includes('data-prerendered="true"'));
-    assert.ok(!page.includes('<!--app-html-->'));
-    assert.ok(!page.includes('wp-element'));
-    if(route==='404.html'){
-      assert.match(page,/<meta name="robots" content="noindex"/);
-      assert.ok(!page.includes('rel="canonical"'));
-    }
-  }
   await esbuild({entryPoints:[path.join(root,'scripts/ui-checks.jsx')],outfile:path.join(root,'.local/ui-checks.mjs'),bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',define:{'import.meta.env.VITE_WP_API_BASE':JSON.stringify('/api/')}});
   const {checkUI}=await import(pathToFileURL(path.join(root,'.local/ui-checks.mjs')).href+'?verify='+Date.now());
   const ui=await checkUI({initialData:initial,html,fetchPortfolio:()=>readPortfolio(runtime)});

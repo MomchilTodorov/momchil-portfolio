@@ -11,7 +11,8 @@
     "preview": "node scripts/preview.mjs",
     "cms": "node scripts/cms.mjs",
     "content:sync": "node scripts/sync-content.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify:build": "node scripts/verify-build.mjs",
+    "verify": "node scripts/verify-build.mjs && node scripts/verify.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

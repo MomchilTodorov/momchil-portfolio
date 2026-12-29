@@ -1,9 +1,10 @@
-import {build as viteBuild,loadEnv} from 'vite';
+import {build as viteBuild} from 'vite';
 import {build as esbuild} from 'esbuild';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './runtime.mjs';
+import {getPublicSiteOrigin} from './site-origin.mjs';
 import {orderProjects} from '../frontend/src/project-order.js';
 import {safeURL} from '../frontend/src/api.js';
 import {homeDescription,homeTitle} from '../frontend/src/profile-positioning.js';
@@ -37,13 +38,7 @@ const serverBundle=path.join(root,'.local/entry-server.mjs');
 await esbuild({entryPoints:[path.join(root,'frontend/src/entry-server.jsx')],outfile:serverBundle,bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',define:{'import.meta.env.VITE_WP_API_BASE':JSON.stringify('/api/')}});
 const {render}=await import(pathToFileURL(serverBundle).href+'?build='+Date.now());
 const template=await readFile(path.join(root,'dist/index.html'),'utf8');
-const env=loadEnv('production',root,'');
-const publicSiteUrl=(process.env.PUBLIC_SITE_URL||env.PUBLIC_SITE_URL||'').trim();
-const publicSite=publicSiteUrl ? new URL(publicSiteUrl) : null;
-if(publicSite&&!['http:','https:'].includes(publicSite.protocol)){
-  throw new Error('PUBLIC_SITE_URL must use HTTP or HTTPS.');
-}
-const origin=publicSite?.origin||'';
+const origin=getPublicSiteOrigin(root);
 const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const publicRoutes=['/',...data.projects.map(project=>`/work/${project.slug}/`)];
 const routes=[...publicRoutes,'/404/'];
