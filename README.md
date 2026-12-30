@@ -95,6 +95,8 @@ Set `PUBLIC_SITE_URL` to the canonical production address to generate `dist/site
 
 `preview` starts the built frontend on `http://127.0.0.1:4173` together with the local CMS and API bridge. The pre-rendered files are a snapshot; run content sync and build again after CMS edits to refresh initial HTML and social metadata. Runtime API requests still retrieve the latest published content.
 
+If the WordPress request takes more than 10 seconds, the viewer can retry. Prerendered project content stays visible while the request runs and if it times out.
+
 The source defaults to local development. Before static hosting, configure `VITE_WP_API_BASE` with the separately hosted WordPress API and rebuild. The `dist/` directory is the public deployment output. `_redirects` contains a fallback for new `/work/` routes on hosts supporting that format; configure equivalent rules on other hosts. Search indexing is enabled for public hosting.
 
 ## Verification

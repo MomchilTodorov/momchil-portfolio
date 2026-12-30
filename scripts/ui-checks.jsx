@@ -355,7 +355,39 @@ export async function checkUI({initialData,html,fetchPortfolio}){
     fail=false;
     await click(document.querySelector('button'));
     assert.equal(document.querySelectorAll('.project-card').length,projectCount);
-    return {hydration:true,real_api_refresh:true,gallery_navigation:true,gallery_drag:true,about_panel:true,copy_email:true,filtering:true,case_navigation:true,route_focus:true,metadata:true,case_state_metadata:true,not_found:true,error_and_retry:true,requests};
+
+    const normalSetTimeout = window.setTimeout;
+    let expireRequest;
+    let stalledSignal;
+    let resolveStalledRequest;
+    window.setTimeout = (callback, delay, ...args) => {
+      if (delay !== 10_000) return normalSetTimeout.call(window, callback, delay, ...args);
+      expireRequest = callback;
+      return 0;
+    };
+    globalThis.fetch = (_, {signal}) => {
+      stalledSignal = signal;
+      return new Promise(resolve => { resolveStalledRequest = resolve; });
+    };
+    try {
+      await act(async()=>reactRoot.render(application(initialData,'request-timeout')));
+      assert.equal(document.querySelector('.refresh-notice'),null);
+      await act(async()=>expireRequest());
+      assert.equal(stalledSignal.aborted,true);
+      assert.equal(document.querySelector('.showcase-identity h1').textContent,initialData.profile.name);
+      assert.equal(document.querySelectorAll('.project-card').length,projectCount);
+
+      globalThis.fetch = normalFetch;
+      await click(document.querySelector('.refresh-notice button'));
+      assert.equal(document.querySelector('.refresh-notice'),null);
+      const staleData = {...initialData,profile:{...initialData.profile,name:'Stale response'}};
+      await act(async()=>resolveStalledRequest({ok:true,json:async()=>staleData}));
+      assert.equal(document.querySelector('.showcase-identity h1').textContent,initialData.profile.name);
+    } finally {
+      window.setTimeout = normalSetTimeout;
+      globalThis.fetch = normalFetch;
+    }
+    return {hydration:true,real_api_refresh:true,gallery_navigation:true,gallery_drag:true,about_panel:true,copy_email:true,filtering:true,case_navigation:true,route_focus:true,metadata:true,case_state_metadata:true,not_found:true,error_and_retry:true,request_timeout:true,requests};
   }finally{
     if(reactRoot)await act(async()=>reactRoot.unmount());
     globalThis.fetch=originalFetch;
