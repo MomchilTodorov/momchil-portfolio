@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {build as esbuild} from 'esbuild';
 import {root,startCMS,readPortfolio} from './runtime.mjs';
+import {runUiChecks} from './run-ui-checks.mjs';
 import {safeJSON} from '../vite.config.mjs';
 import {orderProjects} from '../frontend/src/project-order.js';
 
@@ -56,9 +56,7 @@ try{
   assert.ok(render('/work/ligre/',edited).includes('CMS EDIT IN REACT'));
   assert.ok(!safeJSON({text:'</script><script>alert(1)</script>'}).includes('</script>'));
   const publicProjects=orderProjects(initial).projects;
-  await esbuild({entryPoints:[path.join(root,'scripts/ui-checks.jsx')],outfile:path.join(root,'.local/ui-checks.mjs'),bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',define:{'import.meta.env.VITE_WP_API_BASE':JSON.stringify('/api/')}});
-  const {checkUI}=await import(pathToFileURL(path.join(root,'.local/ui-checks.mjs')).href+'?verify='+Date.now());
-  const ui=await checkUI({initialData:initial,html,fetchPortfolio:()=>readPortfolio(runtime)});
+  const ui=await runUiChecks({initialData:initial,html,fetchPortfolio:()=>readPortfolio(runtime)});
   await runtime[Symbol.asyncDispose]();runtime=null;
   runtime=await startCMS({persistent:true,port:9418,quiet:true,storageDirectory});
   const persistence=await runtime.playground.run({code:`<?php require '/wordpress/wp-load.php'; echo wp_json_encode(['marker'=>get_option('mt_headless_verify_marker'),'summary'=>\\Momchil\\Headless\\Portfolio::public_projects()[0]['summary']]);`});

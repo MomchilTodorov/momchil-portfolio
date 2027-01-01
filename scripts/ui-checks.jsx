@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {orderProjects} from '../frontend/src/project-order.js';
 
-export async function checkUI({initialData,html,fetchPortfolio}){
+export async function checkUI({initialData,html,fetchPortfolio,refreshedSummary='CMS EDIT IN REACT'}){
   const dom=new JSDOM(`<html><head><meta name="description"><meta property="og:title"><meta property="og:description"><meta name="portfolio-origin" content="https://portfolio.example"></head><body><div id="root">${html}</div></body></html>`,{url:'http://portfolio.test/',pretendToBeVisual:true});
   const originals={};
   for(const key of ['window','document','navigator','HTMLElement','MouseEvent','PopStateEvent','requestAnimationFrame','cancelAnimationFrame']){
@@ -68,7 +68,7 @@ export async function checkUI({initialData,html,fetchPortfolio}){
       'The project index must show the WooCommerce case studies first.',
     );
     assert.ok(requests>0,'The standalone React app must fetch WordPress data.');
-    assert.ok(document.body.textContent.includes('CMS EDIT IN REACT'));
+    assert.ok(document.body.textContent.includes(refreshedSummary),'React must display the updated API content.');
     assert.equal(document.querySelector('.showcase-identity p').textContent,'Software & Web Developer · Applied AI');
     assert.equal(document.querySelector('.about-details strong').textContent,initialData.profile.role);
     assert.equal(document.querySelector('.showcase-header a'),null);

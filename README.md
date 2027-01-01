@@ -106,7 +106,7 @@ pnpm build
 pnpm verify
 ```
 
-`pnpm verify:build` checks the prerendered pages, canonical URLs, sitemap and 404 metadata from the built files. `pnpm verify` runs those checks and starts a separate local WordPress database. It covers:
+`pnpm verify:build` checks the prerendered pages, canonical URLs, sitemap and 404 metadata from the built files. After building, `pnpm verify:ui` runs hydration, navigation, clipboard and retry checks with simulated API responses. `pnpm verify` includes the build checks and exercises the UI against a separate local WordPress database. It covers:
 
 - WordPress plugin loading, PHP parsing, importer idempotence and public REST responses.
 - Exclusion of draft and password-protected projects, rejection of anonymous writes and sanitization of case study HTML.
@@ -120,7 +120,7 @@ The saved verification report is included as `verification.json`; each automated
 
 The `Portfolio build` GitHub Actions workflow runs on pushes to `main` and on pull requests. You can also start it from the repository’s **Actions** tab.
 
-It uses Node.js 24, installs the pnpm version pinned in `package.json`, installs dependencies with `pnpm install --frozen-lockfile`, and runs `pnpm build` followed by `pnpm verify:build` with a test site URL. The workflow uses the saved WordPress content snapshot. Run `pnpm verify` locally for the WordPress integration checks.
+It uses Node.js 24, installs the pnpm version pinned in `package.json`, and installs dependencies with `pnpm install --frozen-lockfile`. It runs `pnpm build` and `pnpm verify:build` with a test site URL, then runs `pnpm verify:ui` using the saved WordPress content snapshot. Run `pnpm verify` locally for the WordPress integration checks.
 
 ## References
 

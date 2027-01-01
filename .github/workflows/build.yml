@@ -44,3 +44,6 @@ jobs:
         run: |
           pnpm build
           pnpm verify:build
+
+      - name: Check React interactions
+        run: pnpm verify:ui
